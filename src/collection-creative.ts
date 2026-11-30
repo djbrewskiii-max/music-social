@@ -62,3 +62,22 @@ export function buildMotionScenes(items: readonly MotionItem[], photos: readonly
     };
   });
 }
+
+
+/** 
+ * Fit a portrait montage between the header, a single compact preset row, 
+ * playback controls, and the bottom safe area. Never size the image using
+ * unbounded flex siblings: it can push controls above the iOS status bar.
+ */
+export function motionFrameSize(
+  screenWidth: number,
+  screenHeight: number,
+  safeTop: number,
+  safeBottom: number,
+  showPresets: boolean,
+) {
+  const reserved = showPresets ? 235 : 185;
+  const maxHeight = Math.max(128, screenHeight - safeTop - safeBottom - reserved);
+  const width = Math.max(100, Math.min(screenWidth - 36, 390, maxHeight * 9 / 16));
+  return { width, height: width * 16 / 9 };
+}
