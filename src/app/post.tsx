@@ -2,7 +2,6 @@ import {useAppearance} from '../appearance';
 import {applePrimaryArtist, isCombinedArtistCredit} from '../apple-primary-artist';
 import PostArtistDiscoveryLink from '../components/PostArtistDiscoveryLink';
 import CollectionArtistDiscoveryLinks from '../components/CollectionArtistDiscoveryLinks';
-import CollectionMotion from '../components/CollectionMotion';
 import PostMusicTrackCard from '../components/PostMusicTrackCard';
 import {firstPostTrack} from '../post-track';
 import SongPreviewButton from '../components/SongPreviewButton';
@@ -34,7 +33,7 @@ const photoList = (post: Post): string[] => Array.isArray(post.photo_urls) && po
 export default function PostDetailScreen() {
   const {scheme,colors}=useAppearance();
   const styles=useMemo(()=>themedStyleSheet(baseStyles,scheme),[scheme]);
-  const params = useLocalSearchParams<{ postId?: string; songReply?: string; focusReplyId?: string; sharedUrl?: string; motion?: string }>();
+  const params = useLocalSearchParams<{ postId?: string; songReply?: string; focusReplyId?: string; sharedUrl?: string }>();
   const postId = typeof params.postId === 'string' ? params.postId : '';
   const [post, setPost] = useState<Post | null>(null);
   const [resolvedPrimaryArtist,setResolvedPrimaryArtist]=useState<string|null>(null);
@@ -96,10 +95,6 @@ export default function PostDetailScreen() {
   const [error, setError] = useState('');
   const [viewer, setViewer] = useState<number | null>(null);
   const [collectionViewer, setCollectionViewer] = useState<number | null>(null);
-  const [motionOpen, setMotionOpen] = useState(false);
-  useEffect(() => {
-    if (params.motion === '1' && post?.collection) setMotionOpen(true);
-  }, [params.motion, post?.id]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
@@ -360,12 +355,6 @@ export default function PostDetailScreen() {
                   style={{ marginVertical: 8, alignSelf: 'flex-start' }}>
                   <Text style={{ color: colors.secondary, fontSize: 12, textDecorationLine: 'underline' }}>Inspired by a post · See original</Text>
                 </Pressable>}
-                <Pressable accessibilityRole="button" accessibilityLabel="Watch this Collection in motion"
-                  onPress={() => setMotionOpen(true)}
-                  style={{ borderColor: colors.border, borderWidth: 1, backgroundColor: colors.surface,
-                    borderRadius: 12, paddingVertical: 12, paddingHorizontal: 15, marginVertical: 10, alignSelf: 'flex-start' }}>
-                  <Text style={{ color: colors.text, fontSize: 12, fontWeight: '900', letterSpacing: 0.5 }}>▶ WATCH IN MOTION</Text>
-                </Pressable>
                 <Pressable accessibilityRole="button" accessibilityLabel="Create your own Collection inspired by this post"
                   onPress={() => router.push({ pathname: '/studio',
                     params: { prompt: post.collection?.title || '', sourcePostId: post.id } })}
@@ -610,10 +599,6 @@ export default function PostDetailScreen() {
         </View>
       </View>}
     </KeyboardAvoidingView>
-    {post?.collection && <CollectionMotion visible={motionOpen} onClose={() => setMotionOpen(false)}
-      title={post.collection.title} items={itemsFromPost(post)} photos={photos}
-      photoFocus={post.collection.photoFocus} photoAspects={post.collection.photoAspects}
-      styleKey={post.collection.motionStyle || 'film'} />}
     <Modal visible={collectionViewer !== null} onRequestClose={() => setCollectionViewer(null)} animationType="fade" statusBarTranslucent>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center' }}>
         <View style={{ paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

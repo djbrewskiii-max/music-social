@@ -1,3 +1,25 @@
+# Beta decision — 2026-11-30: cinematic Watch paused
+
+The creator decided that a silent photo montage does **not** meet OVRLEE's
+music-first vision. For the beta, **Watch in Motion is removed everywhere**
+(Studio, Collection detail, feed/profile cards, and old deep links).
+The unused animation module is deliberately retained in source control,
+but it is not imported into the UI or available to members. Do not relaunch
+it without an appropriate, documented license for any synchronized recordings.
+
+**Keep:** the five music-expression starting points, four static Collection
+layouts, editing, captions and notes, photo manager, published Collection
+slides, individual-song listening buttons, Make yours, and Song Replies.
+Only photos displayed in the selected static layout are uploaded at
+publication; drafts keep previously selected photos so switching layouts
+is nondestructive. When a layout cannot display all selected photos, the
+composer explains this and offers Moodboard as an option.
+
+The sections below document the earlier experiment and are historical.
+They are **not** a statement that Watch remains enabled in the beta.
+
+---
+
 # Expressive Collections — music-first implementation slice (2026-11-26)
 
 ## Product decision

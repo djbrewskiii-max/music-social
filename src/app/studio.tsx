@@ -25,7 +25,6 @@ import {
 
 import { CollectionItem, deleteDraft, Draft, listDrafts, LocalPhoto, PhotoFocus, publishCollection, saveDraft, searchMusic, Template, TEMPLATES } from '../collection';
 import PhotoReframeEditor from '../components/PhotoReframeEditor';
-import CollectionMotion from '../components/CollectionMotion';
 import { COLLECTION_IDEAS, type MotionStyle } from '../collection-creative';
 import Slide, { buildSlides, photoSlotAspect, SLIDE_H, SLIDE_W, ThemeKey, THEMES } from '../components/CollectionSlides';
 import { completeItem, loadPosted, loadRecent, loadRotation, MusicSource } from '../my-music';
@@ -52,7 +51,6 @@ export default function StudioScreen() {
   const [theme, setTheme] = useState<ThemeKey>('auto');
   const [titleFont, setTitleFont] = useState<'serif' | 'bold'>('serif');
   const [motionStyle, setMotionStyle] = useState<MotionStyle>('film');
-  const [motionOpen, setMotionOpen] = useState(false);
   const [promptSourcePostId, setPromptSourcePostId] = useState<string | null>(null);
   const [inspirationText, setInspirationText] = useState('');
   const seededFromPrompt = useRef<string | null>(null);
@@ -85,7 +83,11 @@ export default function StudioScreen() {
   const pager = useRef<FlatList>(null);
 
   const config = TEMPLATES.find((t) => t.key === template)!;
-  const maxPhotos = 5; // all layouts may use additional photos in motion
+  // Keep already selected photos when changing layouts, but only offer new
+  // photos that can actually appear in the chosen static Collection.
+  const maxPhotos = template === 'moodboard' ? 5 : template === 'tracklist' ? 0 : 1;
+  const usedPhotoCount = template === 'tracklist' || (template === 'liner' && !!coverArtId)
+    ? 0 : Math.min(photos.length, maxPhotos);
 
   // A question in the feed can become a member's own Collection, not a new post type.
   useEffect(() => {
@@ -252,7 +254,7 @@ export default function StudioScreen() {
       setItems((prev) => prev.filter((i) => !isSameCollectionSong(i,item)));
       return;
     }
-    const usedPhotos = photos.length;
+    const usedPhotos = usedPhotoCount;
     const songLimit = Math.min(config.maxSongs, 10 - Math.max(usedPhotos, config.minPhotos));
     if (items.length >= songLimit) {
       Alert.alert('That’s the max', `${config.name} fits up to ${songLimit} songs with your photos (10 combined items).`);
@@ -347,7 +349,7 @@ export default function StudioScreen() {
 
   const choosePhotos = async (slot: number, room: number) => {
     const replacing = slot < photos.length;
-    const available = Math.min(room, 10 - items.length - photos.length + (replacing ? 1 : 0));
+    const available = Math.min(room, 10 - items.length - usedPhotoCount + (replacing ? 1 : 0));
     if (available <= 0) {
       Alert.alert('Collection is full', 'You can include up to 10 songs and photos combined.');
       return;
@@ -373,13 +375,13 @@ export default function StudioScreen() {
       const next = [...prev];
       if (slot < next.length && added[0]) next[slot] = added[0];
       else next.push(...added);
-      return next.slice(0, maxPhotos);
+      return next.slice(0, Math.max(maxPhotos, prev.length));
     });
     setPhotoFocus(prev => {
       const next = [...prev];
       if (slot < photos.length) next[slot] = { x: 50, y: 50, zoom: 1 };
       else for (let i = 0; i < added.length; i++) next.push({ x: 50, y: 50, zoom: 1 });
-      return next.slice(0, maxPhotos);
+      return next.slice(0, Math.max(maxPhotos, prev.length));
     });
   };
 
@@ -387,7 +389,7 @@ export default function StudioScreen() {
     if (!items.length) return 'Add at least one song.';
     if (template === 'wall' && items.length < 4) return 'An album wall needs at least 4 albums.';
     if (photos.length < config.minPhotos) return `${config.name} needs ${config.minPhotos === 1 ? 'a photo' : `${config.minPhotos} photos`}.`;
-    const usedPhotos = photos.length;
+    const usedPhotos = usedPhotoCount;
     if (items.length + usedPhotos > 10) return 'Your collection can have at most 10 combined photos and music items. Remove one to continue.';
     return '';
   };
@@ -668,15 +670,11 @@ export default function StudioScreen() {
         </View>
       )}
 
-      {photos.length > 0 && template !== 'moodboard' && <Text style={{ color: colors.secondary,
+      {photos.length > maxPhotos && <Text style={{ color: colors.secondary,
         fontSize: 11, textAlign: 'center', marginTop: 6, marginHorizontal: 22 }}>
-        {template === 'tracklist' ? 'Photos appear in motion; your tracklist stays clean.' : 'Extra photos appear in motion; your static layout stays the same.'}
+        {template === 'tracklist' ? 'Tracklist does not display photos. Switch to Moodboard to include them.' : 'This layout uses your first photo. Switch to Moodboard to include the others.'}
       </Text>}
       <View style={styles.finalRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Watch Collection in motion"
-          onPress={() => setMotionOpen(true)} disabled={!items.length} style={[styles.secondaryBtn, !items.length && { opacity: 0.4 }]}>
-          <Text style={styles.secondaryText}>▶ WATCH</Text>
-        </Pressable>
         <Pressable onPress={() => exportNow()} disabled={exporting} style={[styles.secondaryBtn, exporting && { opacity: 0.5 }]}>
           {exporting ? <ActivityIndicator color={accent} /> : <Text style={styles.secondaryText}>SAVE SLIDES</Text>}
         </Pressable>
@@ -693,11 +691,6 @@ export default function StudioScreen() {
           </View>
         ))}
       </View>
-
-      <CollectionMotion visible={motionOpen} onClose={() => setMotionOpen(false)} title={title}
-        items={items} photos={previewPhotos} photoFocus={photoFocus}
-        photoAspects={photos.map(p => p.aspect || 1)}
-        styleKey={motionStyle} onStyleChange={setMotionStyle} />
 
       <PhotoReframeEditor
         uri={reframingSlot !== null ? photos[reframingSlot]?.uri || null : null}
@@ -754,7 +747,7 @@ export default function StudioScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Arrange every montage photo, including those not used by the still layout. */}
+      {/* Manage the photos selected for static Collections and older drafts. */}
       <Modal visible={sheet === 'photos'} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
           <View style={styles.sheetHeader}>
@@ -764,8 +757,10 @@ export default function StudioScreen() {
           </View>
           <Text style={{ color: colors.secondary, fontSize: 13, lineHeight: 19, marginHorizontal: 20, marginBottom: 12 }}>
             {template === 'moodboard'
-              ? 'Arrange the photos in your moodboard and motion.'
-              : 'The first photo shapes your static look. All selected photos play in motion.'}
+              ? 'Arrange the photos in your moodboard.'
+              : template === 'tracklist'
+                ? 'Tracklist does not display photos. Switch to Moodboard to use your selected photos.'
+                : 'This layout shows the first photo. Switch to Moodboard to use all selected photos.'}
           </Text>
           <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 45 }}>
             {photos.map((_, i) => <View key={i}
@@ -805,11 +800,11 @@ export default function StudioScreen() {
             </View>)}
             {photos.length < maxPhotos && (
               <Pressable accessibilityRole="button" accessibilityLabel="Add photos to Collection"
-                disabled={items.length + photos.length >= 10}
+                disabled={items.length + usedPhotoCount >= 10}
                 onPress={() => void choosePhotos(photos.length, maxPhotos - photos.length)}
                 style={{ backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.border,
                   borderRadius: 14, alignItems: 'center', padding: 15, marginTop: 18,
-                  opacity: items.length + photos.length >= 10 ? 0.4 : 1 }}>
+                  opacity: items.length + usedPhotoCount >= 10 ? 0.4 : 1 }}>
                 <Text style={{ color: colors.text, fontSize: 13, fontWeight: '900' }}>＋ ADD PHOTOS · {photos.length}/{maxPhotos}</Text>
               </Pressable>
             )}
