@@ -81,11 +81,17 @@ jobs:
         run: test -d /tmp/ovrlee-qa-ios-export && test -n "$(find /tmp/ovrlee-qa-ios-export -type f -print -quit)"
 
   spotify-native-swift-parse:
-    runs-on: macos-latest
+    # Syntax-only validation has no Apple SDK or linker requirement.
+    # Swift ships with Ubuntu 24.04 hosted runners; pin the image to avoid
+    # macOS queue starvation for OTA-only JS changes.
+    # This is NOT a substitute for a device test or EAS native build.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Parse the existing native Spotify bridge
-        run: xcrun swiftc -frontend -parse now-spotify/ios/NowSpotifyModule.swift
+        run: |
+          swiftc --version
+          swiftc -frontend -parse now-spotify/ios/NowSpotifyModule.swift
 
   publish-preview:
     name: Publish verified iOS OTA preview
