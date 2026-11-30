@@ -67,5 +67,12 @@ Candidate prompts from the existing first-party original template library:
 
 Cadence: at most 2–3 per week **after** tester acceptance. Start with a single manual official question, read its replies, and never simulate participants or inflate likes. Reposts, collaborative responses, and music-first conversations are the actual success criterion.
 
+## Live editorial seed — completed November 30, 2026
+A single genuine music question was manually published from the verified `@ovrlee` account to the ordinary Home feed:
+
+> What song sounds completely different after you've lived a little?
+
+Verified as one `post_kind='aux_prompt'` row. Automatic prompt publication remains disabled. Do not seed a second question until the first has received an honest review of replies, reports, and the member-post balance.
+
 ## Feedback loop
 Members tap Settings → **Send beta feedback** to email support@ovrlee.com with a concise bug description. Ask what they expected and what happened. Each issue becomes a reproducible QA case, assigned P0/P1/P2. Close only when checked on device, in both appearance modes when relevant.
