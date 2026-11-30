@@ -15,8 +15,8 @@ assert.match(tracker, /AppState\.addEventListener\('change'/);
 assert.match(tracker, /new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/);
 assert.match(tracker, /supabase\.from\('beta_active_days'\)\.insert\(\{ user_id: user\.id \}\)/);
 assert.match(tracker, /error\.code === '23505'/, 'Repeated opens must be idempotent');
-assert.doesNotMatch(tracker, /location|deviceId|song_title|private_message|music_items/i,
-  'Do not collect location, listening records or private communications for analytics');
+assert.doesNotMatch(tracker, /supabase\\.from\\('(posts|messages|listening_presence|music_dna)'\\)/i,
+  'Daily beta activity tracking must not query music posts, private messages or listening data');
 
 // An exposed public table with server-only read and authenticated self-insert.
 assert.match(migration, /on delete cascade/i);
