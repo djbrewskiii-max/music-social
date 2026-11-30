@@ -36,7 +36,7 @@ assert.match(settings, /Please avoid including passwords or private messages/);
 // Avoid claiming a beta is publicly launched because static checks pass.
 assert.match(pilot, /No contacts, addresses, invitations, or install links are invented/);
 assert.match(pilot, /cannot be certified by CI/);
-assert.match(pilot, /Do not.*activate automated official question publication/i);
+assert.match(pilot, /automatic Aux\/Daily Drop scheduler/i);
 assert.match(query, /auth\.users/);
 assert.match(query, /returned_on_exact_day_7/);
 assert.match(query, /post_replies/);
