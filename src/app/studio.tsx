@@ -86,6 +86,8 @@ export default function StudioScreen() {
   // Keep already selected photos when changing layouts, but only offer new
   // photos that can actually appear in the chosen static Collection.
   const maxPhotos = template === 'moodboard' ? 5 : template === 'tracklist' ? 0 : 1;
+  const usedPhotoCount = template === 'tracklist' || (template === 'liner' && !!coverArtId)
+    ? 0 : Math.min(photos.length, maxPhotos);
 
   // A question in the feed can become a member's own Collection, not a new post type.
   useEffect(() => {
@@ -252,7 +254,7 @@ export default function StudioScreen() {
       setItems((prev) => prev.filter((i) => !isSameCollectionSong(i,item)));
       return;
     }
-    const usedPhotos = Math.min(photos.length, maxPhotos);
+    const usedPhotos = usedPhotoCount;
     const songLimit = Math.min(config.maxSongs, 10 - Math.max(usedPhotos, config.minPhotos));
     if (items.length >= songLimit) {
       Alert.alert('That’s the max', `${config.name} fits up to ${songLimit} songs with your photos (10 combined items).`);
@@ -347,7 +349,7 @@ export default function StudioScreen() {
 
   const choosePhotos = async (slot: number, room: number) => {
     const replacing = slot < photos.length;
-    const available = Math.min(room, 10 - items.length - photos.length + (replacing ? 1 : 0));
+    const available = Math.min(room, 10 - items.length - usedPhotoCount + (replacing ? 1 : 0));
     if (available <= 0) {
       Alert.alert('Collection is full', 'You can include up to 10 songs and photos combined.');
       return;
@@ -387,7 +389,7 @@ export default function StudioScreen() {
     if (!items.length) return 'Add at least one song.';
     if (template === 'wall' && items.length < 4) return 'An album wall needs at least 4 albums.';
     if (photos.length < config.minPhotos) return `${config.name} needs ${config.minPhotos === 1 ? 'a photo' : `${config.minPhotos} photos`}.`;
-    const usedPhotos = Math.min(photos.length, maxPhotos);
+    const usedPhotos = usedPhotoCount;
     if (items.length + usedPhotos > 10) return 'Your collection can have at most 10 combined photos and music items. Remove one to continue.';
     return '';
   };
