@@ -21,7 +21,7 @@ assert.doesNotMatch(tracker, /supabase\\.from\\('(posts|messages|listening_prese
 // An exposed public table with server-only read and authenticated self-insert.
 assert.match(migration, /on delete cascade/i);
 assert.match(migration, /enable row level security/i);
-assert.match(migration, /revoke all on table public\.beta_active_days from anon, authenticated/i);
+assert.match(migration, /revoke all on table public\.beta_active_days from public, anon, authenticated/i);
 assert.match(migration, /grant insert on table public\.beta_active_days to authenticated/i);
 assert.match(migration, /\(select auth\.uid\(\)\) = user_id/i);
 assert.doesNotMatch(migration, /for select\s+to authenticated/i);
