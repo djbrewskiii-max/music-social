@@ -72,7 +72,7 @@ assert.match(post, /MAKE YOURS/);
 assert.match(post, /Create your own Collection inspired by this post/,
   'Member-generated Collections may inspire each other');
 assert.match(post, /promptSourcePostId/);
-assert.match(motion, /Visual preview/);
+assert.match(motion, /Visual-only playback/);
 assert.match(motion, /PhotoFrame uri=\{scene\.image\}/,
   'Motion must honor the same photo crop settings as static Collections');
 assert.match(motion, /useWindowDimensions/);
@@ -82,7 +82,6 @@ assert.match(motion, /stylesRow: \{ height: 49, flexDirection: 'row'/,
   'Preset controls must occupy one bounded horizontal row');
 assert.doesNotMatch(motion, /<ScrollView horizontal[^>]*contentContainerStyle=\{styles\.stylesRow\}/,
   'Never let style buttons stretch vertically over the montage');
-  'Motion viewer should respond to the actual screen size');
 assert.doesNotMatch(motion, /Audio\.Sound|playAsync\(|setAudioSource\(/,
   'Do not silently auto-mix commercial recordings without rights approval');
 console.log('Creative Collection and motion-preview contracts passed');
