@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
-  COLLECTION_IDEAS, MOTION_STYLES, buildMotionScenes,
+  COLLECTION_IDEAS, MOTION_STYLES, buildMotionScenes, motionFrameSize,
 } from '../src/collection-creative.ts';
 
 assert.equal(COLLECTION_IDEAS.length, 5, 'All five expression concepts should remain available');
+// Regression: a previously unbounded horizontal ScrollView stretched style
+// buttons over the actual montage and pushed its header behind the iOS clock.
+for (const [width, height, safeTop, safeBottom] of [
+  [393, 852, 59, 34], [320, 667, 59, 34], [430, 932, 62, 34],
+]) {
+  const frame = motionFrameSize(width, height, safeTop, safeBottom, true);
+  assert.ok(frame.width <= width - 36);
+  assert.ok(frame.height <= height - safeTop - safeBottom - 230,
+    'Montage must reserve fixed vertical space for its header and controls');
+  assert.ok(frame.height > 0);
+}
+
 assert.equal(new Set(COLLECTION_IDEAS.map(idea => idea.key)).size, 5);
 assert.ok(COLLECTION_IDEAS.every(idea => idea.example && idea.template));
 assert.deepEqual(MOTION_STYLES.map(style => style.key), ['film', 'editorial', 'archive', 'cinema']);
@@ -63,7 +75,13 @@ assert.match(post, /promptSourcePostId/);
 assert.match(motion, /Visual preview/);
 assert.match(motion, /PhotoFrame uri=\{scene\.image\}/,
   'Motion must honor the same photo crop settings as static Collections');
-assert.match(motion, /useWindowDimensions/,
+assert.match(motion, /useWindowDimensions/);
+assert.match(motion, /useSafeAreaInsets/);
+assert.match(motion, /SafeAreaView edges=\{\['top','bottom'\]\}/);
+assert.match(motion, /stylesRow: \{ height: 49, flexDirection: 'row'/,
+  'Preset controls must occupy one bounded horizontal row');
+assert.doesNotMatch(motion, /<ScrollView horizontal[^>]*contentContainerStyle=\{styles\.stylesRow\}/,
+  'Never let style buttons stretch vertically over the montage');
   'Motion viewer should respond to the actual screen size');
 assert.doesNotMatch(motion, /Audio\.Sound|playAsync\(|setAudioSource\(/,
   'Do not silently auto-mix commercial recordings without rights approval');
