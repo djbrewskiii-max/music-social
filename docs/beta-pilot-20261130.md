@@ -12,6 +12,9 @@ Does a member discover music, contribute an authentic music post or Song Reply, 
 5. Invite 5 close testers first. After resolving P0/P1 issues, expand to 10–20. Make sure nontechnical music lovers are represented.
 6. Publish **one genuine @ovrlee question manually** to the regular Home feed if moderation coverage is present. Then review real replies/reports before another; don't enable the automatic Aux/Daily Drop scheduler.
 
+## Privacy disclosure to testers
+This private beta collects the UTC **day** that a completed, signed-in account opens OVRLEE (at most one row per day), so we can calculate aggregate day-seven return. The tracking feature does not capture playback, artist selections, photos, conversations, location, advertising IDs or device identifiers. Activity records are restricted to internal aggregate analysis and are deleted when the associated account is deleted. Members can ask support@ovrlee.com questions about this measurement. Include this disclosure in the invitation and the product privacy notice before expanding the cohort.
+
 ## Tester mix (target 12; cap 20)
 - 4 Apple Music users, 4 Spotify users, 4 who don't already know the product.
 - At least 3 low-tech testers; 3 who use Light mode; 3 Dark; 2 System.
