@@ -747,7 +747,7 @@ export default function StudioScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Arrange every montage photo, including those not used by the still layout. */}
+      {/* Manage the photos selected for static Collections and older drafts. */}
       <Modal visible={sheet === 'photos'} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
           <View style={styles.sheetHeader}>
@@ -800,11 +800,11 @@ export default function StudioScreen() {
             </View>)}
             {photos.length < maxPhotos && (
               <Pressable accessibilityRole="button" accessibilityLabel="Add photos to Collection"
-                disabled={items.length + photos.length >= 10}
+                disabled={items.length + usedPhotoCount >= 10}
                 onPress={() => void choosePhotos(photos.length, maxPhotos - photos.length)}
                 style={{ backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.border,
                   borderRadius: 14, alignItems: 'center', padding: 15, marginTop: 18,
-                  opacity: items.length + photos.length >= 10 ? 0.4 : 1 }}>
+                  opacity: items.length + usedPhotoCount >= 10 ? 0.4 : 1 }}>
                 <Text style={{ color: colors.text, fontSize: 13, fontWeight: '900' }}>＋ ADD PHOTOS · {photos.length}/{maxPhotos}</Text>
               </Pressable>
             )}
