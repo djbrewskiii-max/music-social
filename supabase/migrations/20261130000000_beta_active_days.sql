@@ -10,7 +10,7 @@ create table if not exists public.beta_active_days (
 comment on table public.beta_active_days is
   'Privacy-minimal beta activity day for aggregate seven-day retention. No user-facing listing.';
 alter table public.beta_active_days enable row level security;
-revoke all on table public.beta_active_days from anon, authenticated;
+revoke all on table public.beta_active_days from public, anon, authenticated;
 grant insert on table public.beta_active_days to authenticated;
 grant select, insert, update, delete on table public.beta_active_days to service_role;
 drop policy if exists "Member records only own current UTC activity day" on public.beta_active_days;
