@@ -14,6 +14,7 @@ import { startNotifications } from '../notifications';
 import { PartySessionProvider } from '../party-session';
 import { PreviewPlayerProvider } from '../preview-player';
 import { startPresenceTracking } from '../presence';
+import { startBetaActivityTracking } from '../beta-activity';
 
 // Auth user creation isn't a completed OVRLEE identity. Protect direct links,
 // notifications and stale navigation—not just the initial "/" redirect.
@@ -67,6 +68,13 @@ function OVRLEERoot() {
     if(isFirstRun||!privateAccess)return;
     return startPresenceTracking();
   }, [isFirstRun,privateAccess]);
+
+  // Aggregate beta retention only after identity and onboarding authorization.
+  // Never gate the member experience on a telemetry write.
+  useEffect(() => {
+    if (isFirstRun || !privateAccess) return;
+    return startBetaActivityTracking();
+  }, [isFirstRun, privateAccess]);
 
   useEffect(() => {
     return startNotifications();
