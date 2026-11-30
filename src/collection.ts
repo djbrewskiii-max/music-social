@@ -180,10 +180,11 @@ export async function publishCollection(input: {
   if (!user) throw new Error('Not signed in');
   if (!input.items.length) throw new Error('Add at least one song.');
 
-  // Motion can use every chosen photo, even when the static layout only uses
-  // the first image (or no image at all for Tracklist). Keep both experiences
-  // backed by the same posted assets, without making an additional video file.
-  const usable = 5;
+  // Only upload photos that the chosen static layout actually displays.
+  // Drafts still retain all selected photos when a member experiments with
+  // another layout; the published post never carries hidden media.
+  const usable = input.template === 'moodboard' ? 5
+    : input.template === 'tracklist' || (input.template === 'liner' && !!input.coverArtId) ? 0 : 1;
   const photoCount = Math.min(input.photos.length, usable);
   if (input.items.length + photoCount > 10) throw new Error('A collection can contain at most 10 music and photo items combined.');
   const photoUrls: string[] = [];
