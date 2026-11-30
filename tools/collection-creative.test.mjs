@@ -34,8 +34,18 @@ const studio = read('src/app/studio.tsx');
 const post = read('src/app/post.tsx');
 const meta = read('src/collection.ts');
 const motion = read('src/components/CollectionMotion.tsx');
+const feed = read('src/components/CollectionPreview.tsx');
 assert.match(studio, /COLLECTION_IDEAS\.map/);
-assert.match(studio, /CollectionMotion visible=\{motionOpen\}/);
+assert.doesNotMatch(studio, /CollectionMotion|WATCH|motionOpen/,
+  'The unfinished animation viewer must not be accessible from Studio');
+assert.doesNotMatch(post, /CollectionMotion|WATCH IN MOTION|motionOpen|params\.motion/,
+  'Neither the post detail nor legacy motion deep links may open the viewer');
+assert.doesNotMatch(feed, /Watch this Collection in motion|motion: '1'/,
+  'Collection cards in the feed/profile should show music rather than the silent viewer');
+assert.match(feed, /<SongPreviewButton/,
+  'Keep the existing per-song listening option');
+assert.match(post, /Reply with a song/,
+  'The Song Replies interaction must remain available');
 assert.match(studio, /saveDraft\(draftId, \{ template, theme, titleFont, motionStyle/);
 assert.match(studio, /setCaption\(''\); \/\/ never post somebody else's question/,
   "Remixing a question should not publish the question as the creator\'s own caption");
@@ -47,13 +57,13 @@ assert.match(studio, /const movePhoto = /,
   'Members can rearrange photo order without reuploading');
 assert.match(studio, /const removePhoto = /,
   'Members can remove any photo from a motion sequence');
-assert.match(studio, /const maxPhotos = 5/,
-  'Every static layout can contribute multiple photos to the motion view');
+assert.match(studio, /const maxPhotos = template === 'moodboard' \? 5 : template === 'tracklist' \? 0 : 1/,
+  'Do not invite members to add photos that cannot appear in their static layout');
 assert.match(studio, /10 - items\.length - photos\.length/,
   'Photos cannot silently exceed the total media limit');
 assert.match(meta, /motionStyle: input\.motionStyle \|\| 'film'/);
-assert.match(meta, /const usable = 5;/,
-  'All layouts retain up to five photos for cinematic playback');
+assert.match(meta, /const usable = input\.template === 'moodboard' \? 5/,
+  'Only visible static-layout photos may be published');
 assert.match(meta, /inspirationText: input\.inspirationText\?/,
   'Drafts retain their original question without copying it to public captions');
 assert.match(post, /MAKE YOURS/);
@@ -67,4 +77,4 @@ assert.match(motion, /useWindowDimensions/,
   'Motion viewer should respond to the actual screen size');
 assert.doesNotMatch(motion, /Audio\.Sound|playAsync\(|setAudioSource\(/,
   'Do not silently auto-mix commercial recordings without rights approval');
-console.log('Creative Collection and motion-preview contracts passed');
+console.log('Creative Collections stay available; unfinished montage hidden from beta');
