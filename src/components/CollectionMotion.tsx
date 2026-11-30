@@ -143,8 +143,8 @@ export default function CollectionMotion({ visible, onClose, title, items, photo
             accessibilityState={{ selected: option.key === styleKey }}
             accessibilityLabel={option.name + ' style'}
             onPress={() => onStyleChange(option.key)}
-            style={[styles.styleChip, { borderColor: option.key === styleKey ? colors.accent : colors.border,
-              backgroundColor: option.key === styleKey ? colors.raised : colors.surface }]}>
+            style={[styles.styleChip, { borderColor: option.key === styleKey ? (scheme === 'light' ? '#6D4A3B' : '#B58A72') : colors.border,
+              backgroundColor: option.key === styleKey ? (scheme === 'light' ? '#F0E6DF' : '#2B221F') : colors.surface }]}>
             <Text numberOfLines={1} style={{ color: colors.text, fontSize: screenWidth < 360 ? 10 : 12,
               fontWeight: option.key === styleKey ? '900' : '600' }}>{option.name}</Text>
           </Pressable>)}
