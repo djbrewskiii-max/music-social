@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Animated, Image, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View, useWindowDimensions,
+  Animated, Image, Modal, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import { useAppearance } from '../appearance';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PhotoFocus } from '../collection';
 import PhotoFrame from './PhotoFrame';
 import {
-  buildMotionScenes, MOTION_STYLES, type MotionItem, type MotionStyle,
+  buildMotionScenes, MOTION_STYLES, motionFrameSize, type MotionItem, type MotionStyle,
 } from '../collection-creative';
 
 type Props = {
@@ -30,9 +31,10 @@ type Props = {
 export default function CollectionMotion({ visible, onClose, title, items, photos, photoFocus, photoAspects, styleKey = 'film', onStyleChange }: Props) {
   const { scheme, colors } = useAppearance();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  // Leave room for safe areas, the style picker and playback controls on short iPhones.
-  const frameWidth = Math.min(screenWidth - 32, 420, Math.max(150, (screenHeight - 285) * 9 / 16));
-  const frameHeight = frameWidth * 16 / 9;
+  const insets = useSafeAreaInsets();
+  const { width: frameWidth, height: frameHeight } = motionFrameSize(
+    screenWidth, screenHeight, insets.top, insets.bottom, !!onStyleChange,
+  );
   const compact = frameWidth < 250;
   const scenes = useMemo(() => buildMotionScenes(items, photos), [items, photos]);
   const [index, setIndex] = useState(0);
@@ -84,8 +86,9 @@ export default function CollectionMotion({ visible, onClose, title, items, photo
   const imageX = movement.interpolate({ inputRange: [0, 1], outputRange: [-panDistance, panDistance] });
 
   return (
-    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
-      <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" statusBarTranslucent={false} onRequestClose={onClose}>
+      <SafeAreaView edges={['top','bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
+        <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
         <View style={styles.header}>
           <View style={styles.headerCopy}>
             <Text style={[styles.headerEyebrow, { color: colors.secondary }]}>COLLECTION IN MOTION</Text>
@@ -112,17 +115,17 @@ export default function CollectionMotion({ visible, onClose, title, items, photo
                   : <View style={[styles.art, styles.fallback]}><Text style={styles.fallbackText}>♫</Text></View>}
               </Animated.View>
             )}
-            <View style={[styles.shade, styleKey === 'editorial' && styles.editorialShade]} pointerEvents="none" />
+            <View style={[styles.shade, styleKey === 'editorial' && styles.editorialShade,
+              styleKey === 'film' && styles.filmShade, styleKey === 'archive' && styles.archiveShade]}
+              pointerEvents="none" />
+            {styleKey === 'cinema' && <View style={styles.cinemaTopBar} pointerEvents="none" />}
+            {styleKey === 'cinema' && <View style={styles.cinemaBottomBar} pointerEvents="none" />}
             {styleKey === 'archive' && <View style={styles.archiveStamp} pointerEvents="none"><Text style={styles.stampText}>OVRLEE / ARCHIVE</Text></View>}
             {styleKey === 'film' && <View style={styles.filmStamp} pointerEvents="none"><Text style={styles.stampText}>35MM · OVRLEE</Text></View>}
             <View style={styles.topline}>
               <Text style={styles.wordmark}>ovrlee.</Text>
               <Text style={styles.frameCount}>{String(index + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')}</Text>
             </View>
-            {index === 0 && frameHeight >= 350 && !!title.trim() && <Text numberOfLines={2}
-              style={[styles.collectionOverlayTitle, compact && { fontSize: 19, lineHeight: 23, top: 58 }]}>
-              {title}
-            </Text>}
             <View style={[styles.bottom, compact && { bottom: 14, left: 13, right: 13 }]}>
               <Text style={[styles.sceneSong, styleKey === 'editorial' && styles.editorialSong,
                 compact && { fontSize: styleKey === 'editorial' ? 24 : 23, lineHeight: 27 }]} numberOfLines={2}>{scene?.song || 'Your music'}</Text>
@@ -135,15 +138,17 @@ export default function CollectionMotion({ visible, onClose, title, items, photo
             </View>
           </View>
         </View>
-        {onStyleChange && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stylesRow}>
+        {onStyleChange && <View style={styles.stylesRow} accessibilityLabel="Montage visual styles">
           {MOTION_STYLES.map(option => <Pressable key={option.key} accessibilityRole="button"
             accessibilityState={{ selected: option.key === styleKey }}
+            accessibilityLabel={option.name + ' style'}
             onPress={() => onStyleChange(option.key)}
             style={[styles.styleChip, { borderColor: option.key === styleKey ? colors.accent : colors.border,
               backgroundColor: option.key === styleKey ? colors.raised : colors.surface }]}>
-            <Text style={{ color: colors.text, fontSize: 12, fontWeight: option.key === styleKey ? '900' : '600' }}>{option.name}</Text>
+            <Text numberOfLines={1} style={{ color: colors.text, fontSize: screenWidth < 360 ? 10 : 12,
+              fontWeight: option.key === styleKey ? '900' : '600' }}>{option.name}</Text>
           </Pressable>)}
-        </ScrollView>}
+        </View>}
         <View style={styles.controls}>
           <Pressable accessibilityRole="button" accessibilityLabel="Previous scene" onPress={() => seek(-1)} style={styles.control}>
             <Text style={[styles.controlText, { color: accent }]}>‹</Text>
@@ -157,7 +162,7 @@ export default function CollectionMotion({ visible, onClose, title, items, photo
           </Pressable>
         </View>
         <Text style={[styles.disclaimer, { color: colors.secondary }]}>
-          Visual preview · Listen to each track using the music controls on the post.
+          Visual-only playback · Songs can be played separately on the post
         </Text>
       </SafeAreaView>
     </Modal>
@@ -166,29 +171,30 @@ export default function CollectionMotion({ visible, onClose, title, items, photo
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { minHeight: 58, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerCopy: { flex: 1, marginRight: 16 },
   headerEyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
   headerTitle: { fontSize: 18, fontWeight: '800', marginTop: 4 },
   close: { fontSize: 31, lineHeight: 35 },
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
-  frame: { position: 'relative', borderRadius: 14, overflow: 'hidden', backgroundColor: '#1B1816' },
+  stage: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 3 },
+  frame: { position: 'relative', borderRadius: 14, overflow: 'hidden', backgroundColor: '#1B1816', flexShrink: 0 },
   archiveFrame: { borderRadius: 3, borderWidth: 7, borderColor: '#E5D7C7' },
   editorialFrame: { borderRadius: 0 },
   art: { width: '100%', height: '100%' },
   fallback: { justifyContent: 'center', alignItems: 'center' },
   fallbackText: { color: '#EEDCCB', fontSize: 90 },
   shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,11,10,0.30)' },
-  editorialShade: { backgroundColor: 'rgba(12,10,10,0.23)' },
+  editorialShade: { backgroundColor: 'rgba(12,10,10,0.12)' },
+  filmShade: { backgroundColor: 'rgba(82,42,20,0.14)' },
+  archiveShade: { backgroundColor: 'rgba(22,20,18,0.16)' },
+  cinemaTopBar: { position: 'absolute', left: 0, right: 0, top: 0, height: 26, backgroundColor: '#070707' },
+  cinemaBottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, backgroundColor: '#070707' },
   archiveStamp: { position: 'absolute', right: 15, top: 46, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', padding: 7 },
   filmStamp: { position: 'absolute', right: 15, top: 52 },
   stampText: { color: '#FFF4E7', fontSize: 9, letterSpacing: 1.2, fontWeight: '900' },
   topline: { position: 'absolute', left: 18, right: 18, top: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   wordmark: { color: '#FFFFFF', fontSize: 18, fontWeight: '900', letterSpacing: -0.8 },
   frameCount: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  collectionOverlayTitle: { position: 'absolute', left: 20, right: 20, top: 64,
-    color: '#F9F1E7', fontSize: 28, lineHeight: 31, fontStyle: 'italic', fontWeight: '700',
-    textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 8 },
   bottom: { position: 'absolute', left: 20, right: 20, bottom: 24 },
   sceneSong: { color: '#FFFFFF', fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -0.7 },
   editorialSong: { fontSize: 39, lineHeight: 42, fontWeight: '900', textTransform: 'uppercase' },
@@ -196,12 +202,17 @@ const styles = StyleSheet.create({
   note: { color: '#F5EEE6', fontSize: 17, marginTop: 13, fontStyle: 'italic', lineHeight: 23 },
   progressRow: { flexDirection: 'row', gap: 4, marginTop: 22 },
   segment: { flex: 1, height: 3, borderRadius: 3 },
-  stylesRow: { gap: 8, paddingHorizontal: 20, marginTop: 8, paddingVertical: 4 },
-  styleChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: 8 },
+  // Do not use an unconstrained horizontal ScrollView here: it vertically
+  // stretches Pressables across the modal and overlaps the montage itself.
+  stylesRow: { height: 49, flexDirection: 'row', gap: 8, paddingHorizontal: 18,
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  styleChip: { height: 37, flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 999,
+    paddingHorizontal: 5, justifyContent: 'center', alignItems: 'center' },
+  controls: { height: 55, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, flexShrink: 0 },
   control: { paddingHorizontal: 22, paddingVertical: 8 },
   controlText: { fontSize: 36 },
   play: { paddingHorizontal: 24, paddingVertical: 14, borderWidth: 1, borderRadius: 999 },
   playText: { fontSize: 12, fontWeight: '900', letterSpacing: 1 },
-  disclaimer: { textAlign: 'center', fontSize: 12, lineHeight: 18, marginHorizontal: 28, marginTop: 12, marginBottom: 22 },
+  disclaimer: { textAlign: 'center', fontSize: 10, lineHeight: 14, marginHorizontal: 24,
+    marginTop: 1, marginBottom: 8 },
 });
