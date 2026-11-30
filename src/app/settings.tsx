@@ -45,6 +45,16 @@ export default function SettingsScreen(){
       router.replace('/login');
     }}
   ]);
+  const sendBetaFeedback = () => {
+    const subject = encodeURIComponent('OVRLEE beta feedback');
+    const body = encodeURIComponent(
+      'What were you trying to do?\n\nWhat happened?\n\nWhat should have happened?\n\n' +
+      'Music service (Apple Music / Spotify):\nAppearance (Light / Dark / System):\n\n' +
+      'Optional: attach a screenshot. Please avoid including passwords or private messages.'
+    );
+    void Linking.openURL(`mailto:support@ovrlee.com?subject=${subject}&body=${body}`)
+      .catch(() => Alert.alert('Beta feedback', 'Email support@ovrlee.com with your feedback.'));
+  };
   const choices:AppearancePreference[]=['system','light','dark'];
   return <SafeAreaView style={[styles.screen,{backgroundColor:colors.background}]}>
     <View style={[styles.header,{borderColor:colors.border}]}>
@@ -113,6 +123,8 @@ export default function SettingsScreen(){
       <Text style={[styles.section,{color:colors.secondary}]}>COMMUNITY</Text>
       {group([
         {icon:'hand.raised',label:'Community guidelines',detail:'Safe music conversations, reporting and blocking',onPress:()=>router.push('/community-guidelines'),first:true},
+        {icon:'bubble.left.and.text.bubble.right',label:'Send beta feedback',
+          detail:'Report a bug or share what feels confusing',onPress:sendBetaFeedback},
         {icon:'envelope',label:'Contact support',detail:'support@ovrlee.com',onPress:()=>void Linking.openURL('mailto:support@ovrlee.com?subject=OVRLEE%20support').catch(()=>Alert.alert('Contact support','Email support@ovrlee.com'))}
       ])}
       <Text style={[styles.section,{color:colors.secondary}]}>ACCOUNT</Text>
