@@ -50,17 +50,17 @@ assert.match(studio, /saveDraft\(draftId, \{ template, theme, titleFont, motionS
 assert.match(studio, /setCaption\(''\); \/\/ never post somebody else's question/,
   "Remixing a question should not publish the question as the creator\'s own caption");
 assert.doesNotMatch(studio, /setPhotos\(\(prev\) => prev\.slice\(0, t\.key ===/,
-  'Switching a layout should never discard pictures already selected for motion');
+  'Switching a layout should preserve photos in drafts for a later Moodboard');
 assert.match(studio, /setSheet\('photos'\)/,
   'Photos toolbar must open the multi-photo manager');
 assert.match(studio, /const movePhoto = /,
   'Members can rearrange photo order without reuploading');
 assert.match(studio, /const removePhoto = /,
-  'Members can remove any photo from a motion sequence');
+  'Members can remove or reorder photos from existing drafts');
 assert.match(studio, /const maxPhotos = template === 'moodboard' \? 5 : template === 'tracklist' \? 0 : 1/,
   'Do not invite members to add photos that cannot appear in their static layout');
-assert.match(studio, /10 - items\.length - photos\.length/,
-  'Photos cannot silently exceed the total media limit');
+assert.match(studio, /10 - items\.length - usedPhotoCount/,
+  'Only publishable photos should count toward the media limit');
 assert.match(meta, /motionStyle: input\.motionStyle \|\| 'film'/);
 assert.match(meta, /const usable = input\.template === 'moodboard' \? 5/,
   'Only visible static-layout photos may be published');
@@ -70,6 +70,8 @@ assert.match(post, /MAKE YOURS/);
 assert.match(post, /Create your own Collection inspired by this post/,
   'Member-generated Collections may inspire each other');
 assert.match(post, /promptSourcePostId/);
+// The animation implementation is retained for possible future licensed use,
+ // but deliberately has no route, button, or callback in the beta.
 assert.match(motion, /Visual preview/);
 assert.match(motion, /PhotoFrame uri=\{scene\.image\}/,
   'Motion must honor the same photo crop settings as static Collections');
