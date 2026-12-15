@@ -21,6 +21,7 @@
   "exclude": [
     "node_modules",
     "shazam-archive",
-    "supabase/functions"
+    "supabase/functions",
+    "web/song-reply-share"
   ]
 }

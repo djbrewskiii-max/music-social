@@ -1,18 +1,46 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {createClient} from "npm:@supabase/supabase-js@2.117.2";
 
+import { UUID, validExchange, type Exchange } from "./web-exchange.ts";
+
 const escapeHtml=(input:string)=>input.replace(/[&<>"']/g, c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]||c));
 
 
 // Public, privacy-preserving URL fallback for member-shared posts.
-// No service-role credentials, database reads, cookies or analytics.
+// Legacy post IDs never return conversation content. Opt-in shares use a separate token.
 Deno.serve(async (request:Request)=>{
   if(request.method!=="GET" && request.method!=="HEAD"){
     return new Response("Method not allowed",{status:405,headers:{"Allow":"GET, HEAD"}});
   }
   const url=new URL(request.url);
+  if (url.searchParams.has("share")) {
+    const respond = (status: number, value?: Exchange) => new Response(
+      request.method === "HEAD" ? null : JSON.stringify(value ?? { error: status === 404 ? "Not found" : "Unavailable" }),
+      { status, headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+      } },
+    );
+    const token = url.searchParams.get("share") || "";
+    if (!UUID.test(token)) return respond(404);
+    const serviceUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!serviceUrl || !serviceKey) return respond(503);
+    try {
+      const db = createClient(serviceUrl, serviceKey, { auth: { persistSession: false } });
+      const { data, error } = await db.rpc("read_web_song_exchange", { share_token: token });
+      if (error) return respond(503);
+      if (data === null) return respond(404);
+      return validExchange(data) ? respond(200, data) : respond(503);
+    } catch {
+      return respond(503);
+    }
+  }
   const id=url.searchParams.get("postId")||"";
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)){
     return new Response("Invalid post link",{status:400,headers:{"Content-Type":"text/plain; charset=utf-8"}});

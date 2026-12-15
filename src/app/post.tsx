@@ -6,6 +6,7 @@ import PostMusicTrackCard from '../components/PostMusicTrackCard';
 import {firstPostTrack} from '../post-track';
 import SongPreviewButton from '../components/SongPreviewButton';
 import {shareOVRLEEPost} from '../post-sharing';
+import {confirmWebPostRevocation, openWebPostShare, openWebReplyPermission, webSharingEnabled} from '../web-song-sharing';
 import {openPostReportDialog} from '../post-reporting';
 import {themedStyleSheet} from '../theme-style';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -313,6 +314,8 @@ export default function PostDetailScreen() {
   const music = post ? (Array.isArray(post.music_items) && post.music_items.length
     ? post.music_items : [{ id: post.apple_music_id || undefined, song: post.song_title, artist: post.artist_name, artworkUrl: post.artwork_url || undefined }]) : [];
   const singleTrack = post ? firstPostTrack(post) : null;
+  const canShareToBrowser = webSharingEnabled && !!(post && myUserId === post.user_id && !post.collection
+    && (post.body?.trim() || (singleTrack?.kind === 'song' && singleTrack.song?.trim() && singleTrack.artist?.trim())));
   return <SafeAreaView style={styles.screen}>
     <View style={styles.header}>
       <Pressable onPress={() => router.back()} hitSlop={12}><Text style={styles.back}>‹</Text></Pressable>
@@ -323,6 +326,13 @@ export default function PostDetailScreen() {
             id:post.id,displayName:author.name,songTitle:post.song_title,
             artistName:post.artist_name
           }),250)},
+          ...(canShareToBrowser ? [
+            {text:'Browser sharing',onPress:()=>setTimeout(()=>Alert.alert('Browser sharing',undefined,[
+              {text:'Share browser link',onPress:()=>setTimeout(()=>openWebPostShare(post.id,post.user_id),250)},
+              {text:'Turn off browser link',onPress:()=>setTimeout(()=>confirmWebPostRevocation(post.id,post.user_id),250)},
+              {text:'Cancel',style:'cancel'},
+            ]),250)},
+          ] : []),
           ...(myUserId===post.user_id?[]:[{
             text:'Report post',onPress:()=>setTimeout(()=>openPostReportDialog(post.id,post.user_id),250)
           }]),
@@ -460,13 +470,11 @@ export default function PostDetailScreen() {
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Share this post"
               hitSlop={10}
-              onPress={()=>void shareOVRLEEPost({
-                id:post.id,
-                displayName:author.name,
-                songTitle:post.song_title,
-                artistName:post.artist_name,
-                caption:post.body
-              })}
+              onPress={()=>canShareToBrowser ? Alert.alert('Share post', undefined, [
+                {text:'Share browser link',onPress:()=>setTimeout(()=>openWebPostShare(post.id,post.user_id),250)},
+                {text:'Share in-app link',onPress:()=>setTimeout(()=>void shareOVRLEEPost({id:post.id,displayName:author.name,songTitle:post.song_title,artistName:post.artist_name}),250)},
+                {text:'Cancel',style:'cancel'},
+              ]) : void shareOVRLEEPost({id:post.id,displayName:author.name,songTitle:post.song_title,artistName:post.artist_name})}
               style={{paddingHorizontal:12,paddingVertical:12,flexDirection:'row',alignItems:'center',gap:7}}>
               <Text style={{fontSize:20,color:scheme==='light'?'#3B2218':'#FFFFFF'}}>↗</Text>
               <Text style={[styles.secondary,{fontWeight:'800',letterSpacing:0.6}]}>SHARE</Text>
@@ -522,6 +530,11 @@ export default function PostDetailScreen() {
                       song={r.song_title!} artist={r.song_artist!}/>
                   </View>
                 </View>}
+                {webSharingEnabled && myUserId === r.user_id && !!r.song_title && !!r.song_artist &&
+                  <Pressable accessibilityRole="button" accessibilityLabel="Manage browser sharing for this song reply"
+                    onPress={()=>openWebReplyPermission(r.id,r.user_id)} style={[styles.threadAction,{minHeight:44,justifyContent:'center'}]}>
+                    <Text style={styles.threadActionText}>WEB SHARING</Text>
+                  </Pressable>}
                 <Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${r.displayName}`}
                   onPress={()=>respondTo(r)} style={styles.threadAction}>
                   <Text style={styles.threadActionText}>↳ REPLY TO ${r.displayName.toUpperCase()}</Text>
