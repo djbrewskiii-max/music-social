@@ -62,7 +62,7 @@ function songCard(song: Song, label: string, includeNote = false) {
   const url = trackDestination(song);
   const provider = url?.includes('spotify.com') ? 'Spotify' : 'Apple Music';
   const note = includeNote ? clean(song.note, 600) : '';
-  return `<article class="song"><div class="label">${label}</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(artist)}</p>${note ? `<p>${escapeHtml(note)}</p>` : ''}${url ? `<a href="${escapeHtml(url)}" rel="noreferrer">Open in ${provider} ↗</a>` : ''}</article>`;
+  return `<article class="song"><div class="label">${label}</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(artist)}</p>${note ? `<p>${escapeHtml(note)}</p>` : ''}${url ? `<a href="${escapeHtml(url)}" rel="noreferrer">Open in ${provider}</a>` : ''}</article>`;
 }
 
 export function exchangePage(exchange?: Exchange, temporarilyUnavailable = false): string {
@@ -78,7 +78,7 @@ export function exchangePage(exchange?: Exchange, temporarilyUnavailable = false
         const entry = songCard(reply, 'Song reply', true);
         return entry ? `<li>${entry}</li>` : '';
       }).join('')}</ol>` : ''
-    }<a class="target" href="ovrlee://post?postId=${encodeURIComponent(exchange.postId)}&amp;songReply=1">Reply with a song ↗</a><footer>Reply in the OVRLEE app. Open a track above to listen in your music app.</footer>`;
+    }<a class="target" href="ovrlee://post?postId=${encodeURIComponent(exchange.postId)}&amp;songReply=1">Reply with a song</a><footer>Reply in the OVRLEE app. Open a track above to listen in your music app.</footer>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta property="og:title" content="A music conversation on OVRLEE"><title>OVRLEE · Shared conversation</title><style>${styles}</style></head><body><main><header><span class="brand">OVRLEE</span><span class="label edition">Song Replies</span></header>${body}</main></body></html>`;
 }
 
