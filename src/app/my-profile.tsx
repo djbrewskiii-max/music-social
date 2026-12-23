@@ -107,8 +107,19 @@ type AttendanceRow = {
     | null;
 };
 
-const DEFAULT_COLOR =
-  '#39E75F';
+const DEFAULT_COLOR = '#345847';
+
+// Keep personal color as a module accent, never as the reading surface.
+const readableAccent = (value: string | null | undefined) => {
+  if (!value || !/^#[0-9a-f]{6}$/i.test(value)) return DEFAULT_COLOR;
+  const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+  const linear = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  const luminance = (c: number[]) => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
+  const surface = luminance([244, 241, 235]);
+  let color = rgb;
+  while ((surface + 0.05) / (luminance(color) + 0.05) < 4.5) color = color.map(v => Math.floor(v * 0.9));
+  return '#' + color.map(v => v.toString(16).padStart(2, '0')).join('');
+};
 
 const ACTIVE_NOW_MS =
   60 * 1000;
@@ -856,9 +867,7 @@ export default function MyProfileScreen() {
     !!presence?.song_title &&
     !!presence?.artist_name;
 
-  const profileColor =
-    profile?.profile_color ||
-    DEFAULT_COLOR;
+  const profileColor = readableAccent(profile?.profile_color);
 
   const initial =
     profile?.display_name
@@ -888,7 +897,7 @@ export default function MyProfileScreen() {
       >
         <ActivityIndicator
           size="large"
-          color="#ffffff"
+          color="#345847"
         />
 
         <Text
@@ -934,7 +943,7 @@ export default function MyProfileScreen() {
                   styles.logo
                 }
               >
-                NOW
+                ovrlee.
               </Text>
 
               <View
@@ -955,7 +964,7 @@ export default function MyProfileScreen() {
               hitSlop={14}
               style={{ padding: 10, marginRight: -10 }}
             >
-              <Text style={{ color: '#ffffff', fontSize: 26, fontWeight: '600' }}>⚙</Text>
+              <Text style={{ color: '#25241F', fontSize: 26, fontWeight: '600' }}>⚙</Text>
             </Pressable>
 
 
@@ -1060,7 +1069,7 @@ export default function MyProfileScreen() {
                     styles.editButtonText
                   }
                 >
-                  EDIT PROFILE
+                  Edit profile
                 </Text>
               </Pressable>
 
@@ -1136,6 +1145,8 @@ export default function MyProfileScreen() {
               )}
             </View>
           </View>
+
+          <CoreFourSection owner />
 
           {hasPresenceSong && (
             <View
@@ -1269,7 +1280,7 @@ export default function MyProfileScreen() {
             </View>
           )}
 
-          <CoreFourSection owner />
+
 
           <View
             style={
@@ -1831,7 +1842,7 @@ export default function MyProfileScreen() {
                       {!!post.photo_url && <Image source={{ uri: post.photo_url }}
                         style={{ width: '100%', height: 220, borderRadius: 12, marginVertical: 10 }} resizeMode="cover" />}
                       {Array.isArray(post.music_items) && post.music_items.length > 1 &&
-                        <Text style={{ color: '#39E75F', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
+                        <Text style={{ color: '#345847', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
                           COLLECTION · {post.music_items.length} TRACKS
                         </Text>}
                       <View
@@ -2112,7 +2123,7 @@ const styles =
     screen: {
       flex: 1,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
     },
 
     page: {
@@ -2122,14 +2133,14 @@ const styles =
     loadingScreen: {
       flex: 1,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     loadingText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 12,
       marginTop: 14,
     },
@@ -2153,10 +2164,10 @@ const styles =
     },
 
     logo: {
-      color: '#ffffff',
-      fontSize: 19,
-      fontWeight: '900',
-      letterSpacing: 2.5,
+      color: '#25241F',
+      fontSize: 26,
+      fontWeight: '600',
+      letterSpacing: -0.8,
     },
 
     brandDot: {
@@ -2167,26 +2178,26 @@ const styles =
     },
 
     signOut: {
-      color: '#666666',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.2,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     identityCard: {
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 22,
       overflow: 'hidden',
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
       marginBottom: 35,
     },
 
     headerImageArea: {
       height: 145,
       backgroundColor:
-        '#111111',
+        '#EAE5DB',
     },
 
     headerImage: {
@@ -2221,7 +2232,7 @@ const styles =
       borderWidth: 3,
       padding: 3,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
       marginTop: -45,
       marginBottom: 14,
     },
@@ -2231,23 +2242,23 @@ const styles =
       height: '100%',
       borderRadius: 41,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
     },
 
     avatarPlaceholder: {
       flex: 1,
       borderRadius: 41,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     avatarText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 33,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     editButton: {
@@ -2258,40 +2269,40 @@ const styles =
       paddingHorizontal: 15,
       borderRadius: 100,
       borderWidth: 1,
-      borderColor: '#343434',
+      borderColor: '#D8D1C5',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     editButtonText: {
-      color: '#ffffff',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      color: '#25241F',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     name: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 29,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.8,
     },
 
     username: {
-      color: '#808080',
+      color: '#645F55',
       fontSize: 12,
       marginTop: 4,
     },
 
     city: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 6,
     },
 
     bio: {
-      color: '#d0d0d0',
+      color: '#25241F',
       fontSize: 13,
       lineHeight: 19,
       marginTop: 15,
@@ -2312,15 +2323,15 @@ const styles =
     },
 
     onlineText: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.2,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     section: {
       borderTopWidth: 1,
       borderTopColor:
-        '#222222',
+        '#D8D1C5',
       paddingTop: 31,
       paddingBottom: 37,
     },
@@ -2334,25 +2345,25 @@ const styles =
     },
 
     eyebrow: {
-      color: '#666666',
-      fontSize: 9,
-      fontWeight: '900',
-      letterSpacing: 1.8,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 7,
     },
 
     sectionTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 26,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.7,
       marginBottom: 21,
     },
 
     sectionTitleNoMargin: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 26,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.7,
     },
 
@@ -2367,13 +2378,13 @@ const styles =
 
     currentCard: {
       borderWidth: 1,
-      borderColor: '#242424',
+      borderColor: '#D8D1C5',
       borderRadius: 18,
       padding: 12,
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor:
-        '#0a0a0a',
+        '#FAF8F3',
     },
 
     currentArtwork: {
@@ -2381,7 +2392,7 @@ const styles =
       height: 72,
       borderRadius: 9,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
     },
 
     currentArtworkPlaceholder: {
@@ -2389,14 +2400,14 @@ const styles =
       height: 72,
       borderRadius: 9,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     musicNote: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 25,
     },
 
@@ -2407,14 +2418,14 @@ const styles =
     },
 
     currentSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '900',
+      fontWeight: '600',
       lineHeight: 19,
     },
 
     currentArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 5,
     },
@@ -2437,16 +2448,16 @@ const styles =
     },
 
     livePillText: {
-      fontSize: 7,
-      fontWeight: '900',
-      letterSpacing: 1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     miniLabel: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.5,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 14,
     },
 
@@ -2469,7 +2480,7 @@ const styles =
       height: 72,
       borderRadius: 36,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       marginBottom: 9,
     },
 
@@ -2478,7 +2489,7 @@ const styles =
       height: 72,
       borderRadius: 36,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2486,13 +2497,13 @@ const styles =
     },
 
     artistInitial: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 22,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     artistName: {
-      color: '#dcdcdc',
+      color: '#25241F',
       fontSize: 10,
       fontWeight: '700',
       textAlign: 'center',
@@ -2501,7 +2512,7 @@ const styles =
 
     trackList: {
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       paddingHorizontal: 14,
       overflow: 'hidden',
@@ -2517,7 +2528,7 @@ const styles =
     trackBorder: {
       borderBottomWidth: 1,
       borderBottomColor:
-        '#1b1b1b',
+        '#D8D1C5',
     },
 
     trackArtwork: {
@@ -2525,7 +2536,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       marginRight: 12,
     },
 
@@ -2534,7 +2545,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2542,7 +2553,7 @@ const styles =
     },
 
     trackNote: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 17,
     },
 
@@ -2552,19 +2563,19 @@ const styles =
     },
 
     trackName: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 13,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     trackArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 4,
     },
 
     status: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 10,
       lineHeight: 16,
       textAlign: 'center',
@@ -2584,35 +2595,35 @@ const styles =
     },
 
     musicRefreshText: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     musicRefreshArrow: {
       fontSize: 18,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     sectionCount: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       paddingBottom: 5,
     },
 
     emptyCard: {
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       padding: 18,
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
     },
 
     emptyText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 12,
       lineHeight: 18,
     },
@@ -2624,11 +2635,11 @@ const styles =
     showCard: {
       width: 220,
       borderWidth: 1,
-      borderColor: '#222222',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       overflow: 'hidden',
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
       marginRight: 12,
     },
 
@@ -2636,14 +2647,14 @@ const styles =
       width: '100%',
       height: 118,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
     },
 
     showArtworkPlaceholder: {
       width: '100%',
       height: 118,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2654,28 +2665,28 @@ const styles =
     },
 
     showDate: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 6,
     },
 
     showArtist: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     showVenue: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 5,
     },
 
     addText: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       paddingBottom: 5,
     },
 
@@ -2685,11 +2696,11 @@ const styles =
 
     postCard: {
       borderWidth: 1,
-      borderColor: '#222222',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       padding: 15,
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
     },
 
     postTop: {
@@ -2701,18 +2712,18 @@ const styles =
     },
 
     postTime: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '800',
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
     },
 
     postArrow: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 15,
     },
 
     postBody: {
-      color: '#eeeeee',
+      color: '#25241F',
       fontSize: 15,
       lineHeight: 21,
       marginBottom: 14,
@@ -2723,7 +2734,7 @@ const styles =
       alignItems: 'center',
       borderTopWidth: 1,
       borderTopColor:
-        '#1c1c1c',
+        '#D8D1C5',
       paddingTop: 12,
     },
 
@@ -2732,7 +2743,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       marginRight: 11,
     },
 
@@ -2741,7 +2752,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2754,13 +2765,13 @@ const styles =
     },
 
     postSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     postArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 4,
     },
@@ -2768,10 +2779,10 @@ const styles =
     comingCard: {
       minHeight: 88,
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
       flexDirection: 'row',
       alignItems: 'center',
       padding: 14,
@@ -2797,45 +2808,45 @@ const styles =
     },
 
     comingTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     comingText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 10,
       lineHeight: 15,
       marginTop: 4,
     },
 
     comingSoon: {
-      color: '#4f4f4f',
-      fontSize: 7,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginLeft: 8,
     },
 
     eraSection: {
       borderTopWidth: 1,
       borderTopColor:
-        '#222222',
+        '#D8D1C5',
       paddingTop: 31,
       paddingBottom: 37,
     },
 
     eraTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 24,
       lineHeight: 29,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.6,
       maxWidth: 300,
     },
 
     eraCopy: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 12,
       lineHeight: 18,
       marginTop: 9,
@@ -2853,26 +2864,26 @@ const styles =
       justifyContent:
         'space-between',
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
     },
 
     eraSeason: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 13,
-      fontWeight: '900',
-      letterSpacing: 1,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     eraComing: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     labButton: {
       minHeight: 64,
       borderWidth: 1,
-      borderColor: '#252525',
+      borderColor: '#D8D1C5',
       borderRadius: 16,
       justifyContent:
         'center',
@@ -2880,16 +2891,16 @@ const styles =
     },
 
     labEyebrow: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.4,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 5,
     },
 
     labText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     pressed: {
@@ -2897,11 +2908,11 @@ const styles =
     },
 
     footer: {
-      color: '#3f3f3f',
+      color: '#645F55',
       textAlign: 'center',
-      fontSize: 9,
-      fontWeight: '800',
-      letterSpacing: 1.5,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginTop: 43,
     },
   });
