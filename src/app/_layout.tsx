@@ -31,8 +31,8 @@ export default function RootLayout() {
         <Stack.Screen name="concerts" />
         <Stack.Screen name="concert-detail" />
         <Stack.Screen name="messages" />
-        <Stack.Screen name="my-profile" />
-        <Stack.Screen name="profile" />
+        <Stack.Screen name="my-profile" options={{ statusBarStyle: 'dark', contentStyle: { backgroundColor: '#F4F1EB' } }} />
+        <Stack.Screen name="profile" options={{ statusBarStyle: 'dark', contentStyle: { backgroundColor: '#F4F1EB' } }} />
         <Stack.Screen name="chat" />
         <Stack.Screen name="create-post" />
         <Stack.Screen name="post" />
