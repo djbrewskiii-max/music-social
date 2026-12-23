@@ -1678,7 +1678,7 @@ export default function NowScreen() {
       >
         <ActivityIndicator
           size="large"
-          color="#ffffff"
+          color="#345847"
         />
 
         <Text
@@ -1745,7 +1745,7 @@ export default function NowScreen() {
             <Text
               style={styles.logo}
             >
-              NOW
+              ovrlee.
             </Text>
 
             <View
@@ -1814,10 +1814,15 @@ export default function NowScreen() {
                 refreshing
               }
               onRefresh={refresh}
-              tintColor="#ffffff"
+              tintColor="#345847"
             />
           }
         >
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.homeShortcuts} accessibilityLabel="Explore OVRLEE">
+            <Pressable accessibilityRole="button" onPress={() => router.push('/my-profile')} style={styles.shortcutCard}><Text style={styles.shortcutLabel}>Your World</Text><Text style={styles.shortcutCopy}>Make it yours ↗</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/explore')} style={styles.shortcutCard}><Text style={styles.shortcutLabel}>Discover</Text><Text style={styles.shortcutCopy}>Find your people ↗</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/concerts')} style={styles.shortcutCard}><Text style={styles.shortcutLabel}>Radar</Text><Text style={styles.shortcutCopy}>Music near you ↗</Text></Pressable>
+          </ScrollView>
           <View
             style={
               styles.listeningSection
@@ -2222,7 +2227,7 @@ export default function NowScreen() {
                           onPress={() => followFromOrbit(orbitPerson.userId)}
                         >
                           {followingOrbit ? (
-                            <ActivityIndicator color="#000000" size="small" />
+                            <ActivityIndicator color="#FFFFFF" size="small" />
                           ) : (
                             <Text style={styles.orbitFollowText}>+ FOLLOW</Text>
                           )}
@@ -3186,7 +3191,7 @@ export default function NowScreen() {
                             setReplyBody
                           }
                           placeholder={`Reply to @${post.username}...`}
-                          placeholderTextColor="#666666"
+                          placeholderTextColor="#645F55"
                           maxLength={280}
                           multiline
                           autoFocus
@@ -3213,7 +3218,7 @@ export default function NowScreen() {
                           {sendingReply ? (
                             <ActivityIndicator
                               size="small"
-                              color="#000000"
+                              color="#FFFFFF"
                             />
                           ) : (
                             <Text
@@ -3235,17 +3240,21 @@ export default function NowScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <BottomNav active="now" />
+      <BottomNav editorial active="now" />
     </SafeAreaView>
   );
 }
 
 const styles =
   StyleSheet.create({
+    homeShortcuts: { paddingHorizontal: 20, paddingVertical: 16, gap: 10 },
+    shortcutCard: { width: 142, minHeight: 83, padding: 13, justifyContent: 'space-between', borderRadius: 13, backgroundColor: '#EAE5DB' },
+    shortcutLabel: { color: '#25241F', fontSize: 17, fontWeight: '600' },
+    shortcutCopy: { color: '#645F55', fontSize: 11 },
     screen: {
       flex: 1,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
     },
 
     page: {
@@ -3255,14 +3264,14 @@ const styles =
     loadingScreen: {
       flex: 1,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     loadingText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 13,
       marginTop: 14,
     },
@@ -3271,7 +3280,7 @@ const styles =
       height: 68,
       borderBottomWidth: 1,
       borderBottomColor:
-        '#1c1c1c',
+        '#D8D1C5',
       paddingHorizontal: 20,
       flexDirection: 'row',
       alignItems: 'center',
@@ -3285,10 +3294,10 @@ const styles =
     },
 
     logo: {
-      color: '#ffffff',
-      fontSize: 21,
-      fontWeight: '900',
-      letterSpacing: 3,
+      color: '#25241F',
+      fontSize: 28,
+      fontWeight: '700',
+      letterSpacing: -1,
     },
 
     liveDot: {
@@ -3296,15 +3305,15 @@ const styles =
       height: 7,
       borderRadius: 4,
       backgroundColor:
-        '#39E75F',
+        '#345847',
       marginLeft: 8,
     },
 
     headerLabel: {
-      color: '#555555',
-      fontSize: 9,
-      fontWeight: '800',
-      letterSpacing: 1.5,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     recognitionArea: {
@@ -3312,12 +3321,12 @@ const styles =
       paddingTop: 10,
       paddingBottom: 10,
       borderBottomWidth: 1,
-      borderBottomColor: '#1c1c1c',
+      borderBottomColor: '#D8D1C5',
     },
     recognitionButton: {
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#131313',
+      borderColor: '#D8D1C5',
+      backgroundColor: '#FAF8F3',
       borderRadius: 12,
       paddingVertical: 11,
       paddingHorizontal: 15,
@@ -3325,14 +3334,14 @@ const styles =
       alignItems: 'center',
       justifyContent: 'center',
     },
-    recognitionButtonActive: { borderColor: '#39E75F' },
-    recognitionIcon: { color: '#39E75F', fontSize: 19, marginRight: 9 },
-    recognitionButtonText: { color: '#ffffff', fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
-    recognitionStatus: { color: '#999999', fontSize: 12, marginTop: 8 },
+    recognitionButtonActive: { borderColor: '#345847' },
+    recognitionIcon: { color: '#345847', fontSize: 19, marginRight: 9 },
+    recognitionButtonText: { color: '#25241F', fontSize: 11, fontWeight: '600', letterSpacing: 0.2 },
+    recognitionStatus: { color: '#645F55', fontSize: 12, marginTop: 8 },
     recognitionResult: { flexDirection: 'row', alignItems: 'center', paddingTop: 9 },
-    recognitionSong: { color: '#ffffff', fontSize: 15, fontWeight: '800' },
-    recognitionArtist: { color: '#999999', fontSize: 12, marginTop: 3 },
-    recognitionOpen: { color: '#39E75F', fontSize: 11, fontWeight: '800', marginLeft: 12 },
+    recognitionSong: { color: '#25241F', fontSize: 15, fontWeight: '600' },
+    recognitionArtist: { color: '#645F55', fontSize: 12, marginTop: 3 },
+    recognitionOpen: { color: '#345847', fontSize: 11, fontWeight: '600', marginLeft: 12 },
 
     scroll: {
       flex: 1,
@@ -3349,8 +3358,8 @@ const styles =
       paddingHorizontal: 13,
       borderRadius: 28,
       borderWidth: 1,
-      borderColor: '#292929',
-      backgroundColor: '#101010',
+      borderColor: '#D8D1C5',
+      backgroundColor: '#FAF8F3',
       flexDirection: 'row',
       alignItems: 'center',
     },
@@ -3358,25 +3367,25 @@ const styles =
       width: 42,
       height: 42,
       borderRadius: 21,
-      backgroundColor: '#202020',
+      backgroundColor: '#EAE5DB',
       justifyContent: 'center',
       alignItems: 'center',
       marginRight: 12,
     },
-    feedComposerNote: { color: '#39E75F', fontSize: 23, fontWeight: '700' },
+    feedComposerNote: { color: '#345847', fontSize: 23, fontWeight: '700' },
     feedComposerCopy: { flex: 1 },
-    feedComposerTitle: { color: '#BFBFBF', fontSize: 15, fontWeight: '500' },
-    feedComposerPlus: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#39E75F', justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
-    feedComposerPlusText: { color: '#080808', fontSize: 26, fontWeight: '600', lineHeight: 30 },
-    feedComposerSubtitle: { color: '#858585', fontSize: 12, marginTop: 4 },
-    feedComposerArrow: { color: '#39E75F', fontSize: 26, marginLeft: 8 },
+    feedComposerTitle: { color: '#25241F', fontSize: 15, fontWeight: '500' },
+    feedComposerPlus: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#345847', justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
+    feedComposerPlusText: { color: '#FFFFFF', fontSize: 26, fontWeight: '600', lineHeight: 30 },
+    feedComposerSubtitle: { color: '#645F55', fontSize: 12, marginTop: 4 },
+    feedComposerArrow: { color: '#345847', fontSize: 26, marginLeft: 8 },
 
     listeningSection: {
       paddingTop: 23,
       paddingBottom: 25,
       borderBottomWidth: 1,
       borderBottomColor:
-        '#1c1c1c',
+        '#D8D1C5',
     },
 
     listeningSectionHeader: {
@@ -3389,17 +3398,17 @@ const styles =
     },
 
     listeningEyebrow: {
-      color: '#39E75F',
-      fontSize: 9,
-      fontWeight: '900',
-      letterSpacing: 1.8,
+      color: '#345847',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 5,
     },
 
     listeningSectionTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 24,
-      fontWeight: '800',
+      fontWeight: '600',
       letterSpacing: -0.6,
     },
 
@@ -3414,15 +3423,15 @@ const styles =
       height: 6,
       borderRadius: 3,
       backgroundColor:
-        '#39E75F',
+        '#345847',
       marginRight: 6,
     },
 
     roomCountText: {
-      color: '#666666',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     listeningRow: {
@@ -3433,10 +3442,10 @@ const styles =
     listeningCard: {
       width: 252,
       borderWidth: 1,
-      borderColor: '#242424',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       backgroundColor:
-        '#0d0d0d',
+        '#FAF8F3',
       padding: 12,
       marginRight: 11,
     },
@@ -3454,7 +3463,7 @@ const styles =
       width: 54,
       height: 54,
       borderRadius: 8,
-      backgroundColor: '#181818',
+      backgroundColor: '#EAE5DB',
       marginRight: 10,
     },
     compactTrackInfo: {
@@ -3475,7 +3484,7 @@ const styles =
       height: 29,
       borderRadius: 15,
       backgroundColor:
-        '#1b1b1b',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -3483,9 +3492,9 @@ const styles =
     },
 
     listenerAvatarText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 10,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     listenerIdentity: {
@@ -3494,14 +3503,14 @@ const styles =
     },
 
     listenerName: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 11,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     listenerUsername: {
-      color: '#606060',
-      fontSize: 8,
+      color: '#645F55',
+      fontSize: 10,
       marginTop: 2,
     },
 
@@ -3510,7 +3519,7 @@ const styles =
       height: 7,
       borderRadius: 4,
       backgroundColor:
-        '#39E75F',
+        '#345847',
       marginLeft: 5,
     },
 
@@ -3523,7 +3532,7 @@ const styles =
       aspectRatio: 1,
       borderRadius: 9,
       backgroundColor:
-        '#181818',
+        '#EAE5DB',
     },
 
     presenceArtworkPlaceholder: {
@@ -3531,14 +3540,14 @@ const styles =
       aspectRatio: 1,
       borderRadius: 9,
       backgroundColor:
-        '#181818',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     presenceMusicNote: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 29,
     },
 
@@ -3547,13 +3556,13 @@ const styles =
     },
 
     presenceSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 13,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     presenceArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 3,
     },
@@ -3574,27 +3583,27 @@ const styles =
 
     presenceDotLive: {
       backgroundColor:
-        '#39E75F',
+        '#345847',
     },
 
     presenceDotOnline: {
       backgroundColor:
-        '#39E75F',
+        '#345847',
     },
 
     presenceStatusText: {
       flex: 1,
-      fontSize: 7,
-      fontWeight: '900',
+      fontSize: 10,
+      fontWeight: '600',
       letterSpacing: 0.55,
     },
 
     presenceStatusLive: {
-      color: '#39E75F',
+      color: '#345847',
     },
 
     presenceStatusOnline: {
-      color: '#777777',
+      color: '#645F55',
     },
 
     saySomethingButton: {
@@ -3602,7 +3611,7 @@ const styles =
       borderRadius: 100,
       borderWidth: 1,
       borderColor:
-        '#303030',
+        '#D8D1C5',
       marginTop: 12,
       paddingHorizontal: 11,
       flexDirection: 'row',
@@ -3610,7 +3619,7 @@ const styles =
       justifyContent:
         'space-between',
       backgroundColor:
-        '#141414',
+        '#FAF8F3',
     },
 
     saySomethingButtonPressed: {
@@ -3618,14 +3627,14 @@ const styles =
     },
 
     saySomethingText: {
-      color: '#ffffff',
-      fontSize: 7,
-      fontWeight: '900',
+      color: '#25241F',
+      fontSize: 10,
+      fontWeight: '600',
       letterSpacing: 0.8,
     },
 
     saySomethingArrow: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 14,
       fontWeight: '700',
     },
@@ -3633,21 +3642,21 @@ const styles =
     emptyRoom: {
       marginHorizontal: 20,
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 15,
       padding: 18,
       backgroundColor:
-        '#0a0a0a',
+        '#FAF8F3',
     },
 
     emptyRoomTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 14,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     emptyRoomText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 5,
     },
@@ -3659,22 +3668,22 @@ const styles =
     },
 
     feedEyebrow: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.8,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 5,
     },
 
     feedHeadingText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 25,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.7,
     },
 
     feedHeadingSubtext: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 11,
       lineHeight: 16,
       marginTop: 5,
@@ -3686,15 +3695,15 @@ const styles =
       paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor:
-        '#1c1c1c',
+        '#D8D1C5',
     },
 
     orbitCard: {
       borderWidth: 1,
-      borderColor: '#303030',
+      borderColor: '#D8D1C5',
       borderRadius: 22,
       backgroundColor:
-        '#0d0d0d',
+        '#FAF8F3',
       padding: 18,
     },
 
@@ -3716,22 +3725,22 @@ const styles =
       height: 7,
       borderRadius: 4,
       backgroundColor:
-        '#39E75F',
+        '#345847',
       marginRight: 8,
     },
 
     orbitEyebrow: {
-      color: '#39E75F',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.6,
+      color: '#345847',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     orbitReason: {
-      color: '#555555',
-      fontSize: 7,
-      fontWeight: '900',
-      letterSpacing: 1.2,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     orbitPersonRow: {
@@ -3744,7 +3753,7 @@ const styles =
       height: 58,
       borderRadius: 29,
       backgroundColor:
-        '#1a1a1a',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -3752,9 +3761,9 @@ const styles =
     },
 
     orbitAvatarText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 21,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     orbitIdentity: {
@@ -3763,20 +3772,20 @@ const styles =
     },
 
     orbitName: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 18,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.3,
     },
 
     orbitUsername: {
-      color: '#888888',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 4,
     },
 
     orbitCity: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 4,
     },
@@ -3786,29 +3795,29 @@ const styles =
       height: 36,
       borderRadius: 18,
       borderWidth: 1,
-      borderColor: '#303030',
+      borderColor: '#D8D1C5',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     orbitArrow: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 17,
     },
 
     orbitDivider: {
       height: 1,
       backgroundColor:
-        '#202020',
+        '#EAE5DB',
       marginVertical: 18,
     },
 
     orbitWhy: {
-      color: '#777777',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.35,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     orbitMatchSection: {
@@ -3816,10 +3825,10 @@ const styles =
     },
 
     orbitMatchLabel: {
-      color: '#555555',
-      fontSize: 7,
-      fontWeight: '900',
-      letterSpacing: 1.4,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 9,
     },
 
@@ -3831,17 +3840,17 @@ const styles =
 
     orbitPill: {
       borderWidth: 1,
-      borderColor: '#303030',
+      borderColor: '#D8D1C5',
       borderRadius: 100,
       paddingHorizontal: 11,
       paddingVertical: 7,
       backgroundColor:
-        '#151515',
+        '#FAF8F3',
       maxWidth: '100%',
     },
 
     orbitPillText: {
-      color: '#d7d7d7',
+      color: '#25241F',
       fontSize: 10,
       fontWeight: '700',
     },
@@ -3861,7 +3870,7 @@ const styles =
       height: 42,
       borderRadius: 6,
       backgroundColor:
-        '#181818',
+        '#EAE5DB',
     },
 
     orbitTrackArtworkPlaceholder: {
@@ -3869,14 +3878,14 @@ const styles =
       height: 42,
       borderRadius: 6,
       backgroundColor:
-        '#181818',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     orbitTrackNote: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 16,
     },
 
@@ -3886,13 +3895,13 @@ const styles =
     },
 
     orbitTrackSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     orbitTrackArtist: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 3,
     },
@@ -3901,7 +3910,7 @@ const styles =
       height: 43,
       borderRadius: 100,
       backgroundColor:
-        '#ffffff',
+        '#25241F',
       marginTop: 17,
       paddingHorizontal: 16,
       flexDirection: 'row',
@@ -3915,16 +3924,16 @@ const styles =
     },
 
     orbitButtonText: {
-      color: '#000000',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#FFFFFF',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     orbitButtonArrow: {
-      color: '#000000',
+      color: '#FFFFFF',
       fontSize: 16,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     post: {
@@ -3933,7 +3942,7 @@ const styles =
       paddingBottom: 20,
       borderBottomWidth: 1,
       borderBottomColor:
-        '#1c1c1c',
+        '#D8D1C5',
     },
 
     postHeader: {
@@ -3946,7 +3955,7 @@ const styles =
       height: 44,
       borderRadius: 22,
       backgroundColor:
-        '#181818',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -3954,9 +3963,9 @@ const styles =
     },
 
     avatarText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     authorInfo: {
@@ -3969,32 +3978,32 @@ const styles =
     },
 
     displayName: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '800',
+      fontWeight: '600',
       maxWidth: '75%',
     },
 
     username: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 2,
     },
 
     postTime: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 12,
       marginLeft: 5,
     },
 
     more: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 13,
-      letterSpacing: 1,
+      letterSpacing: 0.2,
     },
 
     body: {
-      color: '#f0f0f0',
+      color: '#25241F',
       fontSize: 18,
       lineHeight: 25,
       marginTop: 18,
@@ -4003,18 +4012,18 @@ const styles =
 
     collectionContainer: {
       borderWidth: 1,
-      borderColor: '#292929',
+      borderColor: '#D8D1C5',
       borderRadius: 16,
-      backgroundColor: '#0d0d0d',
+      backgroundColor: '#FAF8F3',
       marginTop: 17,
       paddingHorizontal: 14,
       paddingTop: 14,
       paddingBottom: 3,
     },
     collectionHeading: {
-      color: '#39E75F',
+      color: '#345847',
       fontSize: 11,
-      fontWeight: '800',
+      fontWeight: '600',
       letterSpacing: 0.8,
       marginBottom: 6,
     },
@@ -4026,13 +4035,13 @@ const styles =
     },
     collectionTrackDivider: {
       borderTopWidth: 1,
-      borderTopColor: '#242424',
+      borderTopColor: '#D8D1C5',
     },
     collectionArtwork: {
       width: 56,
       height: 56,
       borderRadius: 7,
-      backgroundColor: '#1a1a1a',
+      backgroundColor: '#EAE5DB',
     },
     collectionArtworkEmpty: {
       alignItems: 'center',
@@ -4044,12 +4053,12 @@ const styles =
       paddingRight: 8,
     },
     collectionSong: {
-      color: '#fff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '800',
+      fontWeight: '600',
     },
     collectionArtist: {
-      color: '#999',
+      color: '#645F55',
       fontSize: 13,
       marginTop: 5,
     },
@@ -4058,21 +4067,21 @@ const styles =
       height: 34,
       borderRadius: 17,
       borderWidth: 1,
-      borderColor: '#494949',
+      borderColor: '#D8D1C5',
       alignItems: 'center',
       justifyContent: 'center',
     },
     collectionPlayIcon: {
-      color: '#fff',
+      color: '#25241F',
       fontSize: 12,
     },
 
     musicCard: {
       borderWidth: 1,
-      borderColor: '#272727',
+      borderColor: '#D8D1C5',
       borderRadius: 15,
       backgroundColor:
-        '#0d0d0d',
+        '#FAF8F3',
       padding: 12,
       flexDirection: 'row',
       alignItems: 'center',
@@ -4088,7 +4097,7 @@ const styles =
       height: 67,
       borderRadius: 7,
       backgroundColor:
-        '#171717',
+        '#EAE5DB',
     },
 
     artworkPlaceholder: {
@@ -4096,14 +4105,14 @@ const styles =
       height: 67,
       borderRadius: 7,
       backgroundColor:
-        '#171717',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     musicNote: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 24,
     },
 
@@ -4114,19 +4123,19 @@ const styles =
     },
 
     song: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     artist: {
-      color: '#888888',
+      color: '#645F55',
       fontSize: 13,
       marginTop: 4,
     },
 
     album: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 4,
     },
@@ -4136,14 +4145,14 @@ const styles =
       height: 35,
       borderRadius: 18,
       borderWidth: 1,
-      borderColor: '#444444',
+      borderColor: '#D8D1C5',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     play: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 11,
       marginLeft: 2,
     },
@@ -4166,24 +4175,24 @@ const styles =
     },
 
     actionIcon: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 17,
     },
 
     actionText: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '800',
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
       letterSpacing: 0.8,
       marginLeft: 6,
     },
 
     likedIcon: {
-      color: '#ffffff',
+      color: '#25241F',
     },
 
     likedText: {
-      color: '#ffffff',
+      color: '#25241F',
     },
 
     replyPreview: {
@@ -4193,7 +4202,7 @@ const styles =
       paddingTop: 14,
       borderTopWidth: 1,
       borderTopColor:
-        '#181818',
+        '#D8D1C5',
     },
 
     replyAvatar: {
@@ -4201,7 +4210,7 @@ const styles =
       height: 30,
       borderRadius: 15,
       backgroundColor:
-        '#181818',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -4209,9 +4218,9 @@ const styles =
     },
 
     replyAvatarText: {
-      color: '#dddddd',
+      color: '#25241F',
       fontSize: 10,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     replyPreviewContent: {
@@ -4225,21 +4234,21 @@ const styles =
     },
 
     replyDisplayName: {
-      color: '#d9d9d9',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
       maxWidth: '55%',
     },
 
     replyUsername: {
-      color: '#5f5f5f',
+      color: '#645F55',
       fontSize: 10,
       marginLeft: 6,
       flexShrink: 1,
     },
 
     replyPreviewBody: {
-      color: '#a8a8a8',
+      color: '#645F55',
       fontSize: 13,
       lineHeight: 18,
       marginTop: 4,
@@ -4254,7 +4263,7 @@ const styles =
     },
 
     viewConversationText: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 11,
       fontWeight: '600',
     },
@@ -4266,7 +4275,7 @@ const styles =
       paddingTop: 14,
       borderTopWidth: 1,
       borderTopColor:
-        '#1c1c1c',
+        '#D8D1C5',
     },
 
     quickReplyInput: {
@@ -4274,16 +4283,16 @@ const styles =
       minHeight: 42,
       maxHeight: 100,
       borderWidth: 1,
-      borderColor: '#292929',
+      borderColor: '#D8D1C5',
       borderRadius: 21,
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 13,
       paddingHorizontal: 15,
       paddingTop: 11,
       paddingBottom: 10,
       marginRight: 9,
       backgroundColor:
-        '#0b0b0b',
+        '#FAF8F3',
     },
 
     quickReplyButton: {
@@ -4291,7 +4300,7 @@ const styles =
       minWidth: 64,
       borderRadius: 20,
       backgroundColor:
-        '#ffffff',
+        '#25241F',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -4303,9 +4312,9 @@ const styles =
     },
 
     quickReplyButtonText: {
-      color: '#000000',
-      fontSize: 8,
-      fontWeight: '900',
+      color: '#FFFFFF',
+      fontSize: 10,
+      fontWeight: '600',
       letterSpacing: 0.8,
     },
 
@@ -4314,10 +4323,10 @@ const styles =
       marginTop: 16,
       marginBottom: 4,
       borderWidth: 1,
-      borderColor: '#292929',
+      borderColor: '#D8D1C5',
       borderRadius: 20,
       backgroundColor:
-        '#0d0d0d',
+        '#FAF8F3',
       padding: 17,
     },
 
@@ -4336,15 +4345,15 @@ const styles =
       height: 7,
       borderRadius: 4,
       backgroundColor:
-        '#39E75F',
+        '#345847',
       marginRight: 8,
     },
 
     conversationEyebrow: {
-      color: '#39E75F',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.5,
+      color: '#345847',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     conversationMusic: {
@@ -4353,7 +4362,7 @@ const styles =
       paddingBottom: 16,
       borderBottomWidth: 1,
       borderBottomColor:
-        '#202020',
+        '#D8D1C5',
     },
 
     conversationArtwork: {
@@ -4361,7 +4370,7 @@ const styles =
       height: 52,
       borderRadius: 7,
       backgroundColor:
-        '#171717',
+        '#EAE5DB',
     },
 
     conversationArtworkPlaceholder: {
@@ -4369,14 +4378,14 @@ const styles =
       height: 52,
       borderRadius: 7,
       backgroundColor:
-        '#171717',
+        '#EAE5DB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     conversationMusicNote: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 19,
     },
 
@@ -4386,13 +4395,13 @@ const styles =
     },
 
     conversationSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 14,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     conversationArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 4,
     },
@@ -4405,17 +4414,17 @@ const styles =
       paddingVertical: 12,
       borderBottomWidth: 1,
       borderBottomColor:
-        '#191919',
+        '#D8D1C5',
     },
 
     conversationName: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 11,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     conversationBody: {
-      color: '#c7c7c7',
+      color: '#25241F',
       fontSize: 14,
       lineHeight: 20,
       marginTop: 5,
@@ -4430,9 +4439,9 @@ const styles =
     },
 
     conversationPeople: {
-      color: '#555555',
-      fontSize: 7,
-      fontWeight: '900',
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
       letterSpacing: 0.7,
       flexShrink: 1,
       marginRight: 12,
@@ -4444,16 +4453,16 @@ const styles =
     },
 
     joinConversationText: {
-      color: '#ffffff',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#25241F',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     joinConversationArrow: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 14,
-      fontWeight: '800',
+      fontWeight: '600',
       marginLeft: 8,
     },
 
@@ -4466,22 +4475,22 @@ const styles =
     },
 
     emptyEyebrow: {
-      color: '#555555',
-      fontSize: 9,
-      fontWeight: '900',
-      letterSpacing: 2,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     emptyTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 34,
-      fontWeight: '800',
+      fontWeight: '600',
       letterSpacing: -1,
       marginTop: 10,
     },
 
     emptyText: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 14,
       lineHeight: 21,
       marginTop: 10,
@@ -4492,7 +4501,7 @@ const styles =
       alignSelf:
         'flex-start',
       backgroundColor:
-        '#ffffff',
+        '#25241F',
       borderRadius: 100,
       paddingHorizontal: 22,
       paddingVertical: 14,
@@ -4500,9 +4509,9 @@ const styles =
     },
 
     emptyButtonText: {
-      color: '#000000',
+      color: '#FFFFFF',
       fontSize: 13,
-      fontWeight: '800',
+      fontWeight: '600',
     },
     orbitAvatarImage: {
       width: 58,
@@ -4510,7 +4519,7 @@ const styles =
       borderRadius: 29,
     },
     orbitFollowButton: {
-      backgroundColor: '#39E75F',
+      backgroundColor: '#345847',
       borderRadius: 100,
       marginTop: 16,
       minHeight: 40,
@@ -4518,10 +4527,10 @@ const styles =
       alignItems: 'center',
     },
     orbitFollowText: {
-      color: '#000000',
+      color: '#FFFFFF',
       fontSize: 11,
-      fontWeight: '900',
-      letterSpacing: 1.3,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
     listenerAvatarImage: {
       width: '100%',
