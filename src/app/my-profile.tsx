@@ -27,6 +27,7 @@ import { refreshPresence } from '../presence';
 import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
+import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
 
 type Profile = {
   display_name: string | null;
@@ -155,6 +156,7 @@ const formatArtworkUrl = (
 };
 
 export default function MyProfileScreen() {
+  const [worldTab, setWorldTab] = useState<WorldTab>('World');
   const [
     profile,
     setProfile,
@@ -318,7 +320,7 @@ export default function MyProfileScreen() {
                     false,
                 }
               )
-              .limit(5),
+              .limit(30),
 
             supabase
               .from(
@@ -1146,142 +1148,9 @@ export default function MyProfileScreen() {
             </View>
           </View>
 
+          <WorldTabs active={worldTab} onChange={setWorldTab} />
+          {worldTab === 'World' && <>
           <CoreFourSection owner />
-
-          {hasPresenceSong && (
-            <View
-              style={
-                styles.section
-              }
-            >
-              <Text
-                style={[
-                  styles.eyebrow,
-                  listeningNow && {
-                    color:
-                      profileColor,
-                  },
-                ]}
-              >
-                {listeningNow
-                  ? 'PLAYING NOW'
-                  : 'LAST PLAYED'}
-              </Text>
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                {listeningNow
-                  ? 'Right now.'
-                  : 'Last played.'}
-              </Text>
-
-              <View
-                style={
-                  styles.currentCard
-                }
-              >
-                {presence?.artwork_url ? (
-                  <Image
-                    source={{
-                      uri:
-                        presence.artwork_url,
-                    }}
-                    style={
-                      styles.currentArtwork
-                    }
-                  />
-                ) : (
-                  <View
-                    style={
-                      styles.currentArtworkPlaceholder
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.musicNote
-                      }
-                    >
-                      ♪
-                    </Text>
-                  </View>
-                )}
-
-                <View
-                  style={
-                    styles.currentInfo
-                  }
-                >
-                  <Text
-                    style={
-                      styles.currentSong
-                    }
-                    numberOfLines={
-                      2
-                    }
-                  >
-                    {
-                      presence
-                        ?.song_title
-                    }
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.currentArtist
-                    }
-                    numberOfLines={
-                      1
-                    }
-                  >
-                    {
-                      presence
-                        ?.artist_name
-                    }
-                  </Text>
-                </View>
-
-                {listeningNow && (
-                  <View
-                    style={[
-                      styles.livePill,
-                      {
-                        borderColor:
-                          `${profileColor}55`,
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.livePillDot,
-                        {
-                          backgroundColor:
-                            profileColor,
-                        },
-                      ]}
-                    />
-
-                    <Text
-                      style={[
-                        styles.livePillText,
-                        {
-                          color:
-                            profileColor,
-                        },
-                      ]}
-                    >
-                      LIVE
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          )}
-
-
-
           <View
             style={
               styles.section
@@ -1489,6 +1358,354 @@ export default function MyProfileScreen() {
               )}
             </Pressable>
           </View>
+          </>}
+          {(worldTab === 'World' || worldTab === 'Collections') && <WorldCollections posts={posts} owner onOpen={id => router.push({ pathname: '/post', params: { postId: id } })} onCreate={() => router.push('/create-post')} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
+          {(worldTab === 'World' || worldTab === 'Posts') && <>
+          <View
+            style={
+              styles.section
+            }
+          >
+            <View
+              style={
+                styles.sectionHeadingRow
+              }
+            >
+              <View>
+                <Text
+                  style={
+                    styles.eyebrow
+                  }
+                >
+                  FROM YOU
+                </Text>
+
+                <Text
+                  style={
+                    styles.sectionTitleNoMargin
+                  }
+                >
+                  On NOW.
+                </Text>
+              </View>
+
+              <Pressable
+                onPress={() =>
+                  router.push(
+                    '/create-post'
+                  )
+                }
+              >
+                <Text
+                  style={[
+                    styles.addText,
+                    {
+                      color:
+                        profileColor,
+                    },
+                  ]}
+                >
+                  POST +
+                </Text>
+              </Pressable>
+            </View>
+
+
+            {posts.length ===
+            0 ? (
+              <View
+                style={
+                  styles.emptyCard
+                }
+              >
+                <Text
+                  style={
+                    styles.emptyText
+                  }
+                >
+                  Your music posts
+                  will live here.
+                </Text>
+              </View>
+            ) : (
+              <View
+                style={
+                  styles.postList
+                }
+              >
+                {(worldTab === 'World' ? posts.slice(0, 3) : posts).map(
+                  (post) => (
+                    <Pressable
+                      key={
+                        post.id
+                      }
+                      style={({
+                        pressed,
+                      }) => [
+                        styles.postCard,
+                        pressed &&
+                          styles.pressed,
+                      ]}
+                      onPress={() =>
+                        router.push({
+                          pathname:
+                            '/post',
+                          params: {
+                            postId:
+                              post.id,
+                          },
+                        })
+                      }
+                    >
+                      <View
+                        style={
+                          styles.postTop
+                        }
+                      >
+                        <Text
+                          style={
+                            styles.postTime
+                          }
+                        >
+                          {formatPostTime(
+                            post.created_at
+                          )}
+                        </Text>
+
+                        <Text
+                          style={
+                            styles.postArrow
+                          }
+                        >
+                          →
+                        </Text>
+                      </View>
+
+                      {!!post.body && (
+                        <Text
+                          style={
+                            styles.postBody
+                          }
+                          numberOfLines={
+                            4
+                          }
+                        >
+                          {
+                            post.body
+                          }
+                        </Text>
+                      )}
+
+                      {!!post.photo_url && <Image source={{ uri: post.photo_url }}
+                        style={{ width: '100%', height: 220, borderRadius: 12, marginVertical: 10 }} resizeMode="cover" />}
+                      {Array.isArray(post.music_items) && post.music_items.length > 1 &&
+                        <Text style={{ color: '#345847', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
+                          COLLECTION · {post.music_items.length} TRACKS
+                        </Text>}
+                      <View
+                        style={
+                          styles.postMusic
+                        }
+                      >
+                        {post.artwork_url ? (
+                          <Image
+                            source={{
+                              uri:
+                                post.artwork_url,
+                            }}
+                            style={
+                              styles.postArtwork
+                            }
+                          />
+                        ) : (
+                          <View
+                            style={
+                              styles.postArtworkPlaceholder
+                            }
+                          >
+                            <Text
+                              style={
+                                styles.trackNote
+                              }
+                            >
+                              ♪
+                            </Text>
+                          </View>
+                        )}
+
+                        <View
+                          style={
+                            styles.postMusicInfo
+                          }
+                        >
+                          <Text
+                            style={
+                              styles.postSong
+                            }
+                            numberOfLines={
+                              1
+                            }
+                          >
+                            {
+                              post.song_title
+                            }
+                          </Text>
+
+                          <Text
+                            style={
+                              styles.postArtist
+                            }
+                            numberOfLines={
+                              1
+                            }
+                          >
+                            {
+                              post.artist_name
+                            }
+                          </Text>
+                        </View>
+                      </View>
+                    </Pressable>
+                  )
+                )}
+              </View>
+            )}
+
+          </View>
+          </>}
+          {worldTab === 'Activity' && <>
+          {hasPresenceSong && (
+            <View
+              style={
+                styles.section
+              }
+            >
+              <Text
+                style={[
+                  styles.eyebrow,
+                  listeningNow && {
+                    color:
+                      profileColor,
+                  },
+                ]}
+              >
+                {listeningNow
+                  ? 'PLAYING NOW'
+                  : 'LAST PLAYED'}
+              </Text>
+
+              <Text
+                style={
+                  styles.sectionTitle
+                }
+              >
+                {listeningNow
+                  ? 'Right now.'
+                  : 'Last played.'}
+              </Text>
+
+              <View
+                style={
+                  styles.currentCard
+                }
+              >
+                {presence?.artwork_url ? (
+                  <Image
+                    source={{
+                      uri:
+                        presence.artwork_url,
+                    }}
+                    style={
+                      styles.currentArtwork
+                    }
+                  />
+                ) : (
+                  <View
+                    style={
+                      styles.currentArtworkPlaceholder
+                    }
+                  >
+                    <Text
+                      style={
+                        styles.musicNote
+                      }
+                    >
+                      ♪
+                    </Text>
+                  </View>
+                )}
+
+                <View
+                  style={
+                    styles.currentInfo
+                  }
+                >
+                  <Text
+                    style={
+                      styles.currentSong
+                    }
+                    numberOfLines={
+                      2
+                    }
+                  >
+                    {
+                      presence
+                        ?.song_title
+                    }
+                  </Text>
+
+                  <Text
+                    style={
+                      styles.currentArtist
+                    }
+                    numberOfLines={
+                      1
+                    }
+                  >
+                    {
+                      presence
+                        ?.artist_name
+                    }
+                  </Text>
+                </View>
+
+                {listeningNow && (
+                  <View
+                    style={[
+                      styles.livePill,
+                      {
+                        borderColor:
+                          `${profileColor}55`,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.livePillDot,
+                        {
+                          backgroundColor:
+                            profileColor,
+                        },
+                      ]}
+                    />
+
+                    <Text
+                      style={[
+                        styles.livePillText,
+                        {
+                          color:
+                            profileColor,
+                        },
+                      ]}
+                    >
+                      LIVE
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          )}
+
 
           <View
             style={
@@ -1703,219 +1920,6 @@ export default function MyProfileScreen() {
               </ScrollView>
             )}
           </View>
-
-          <View
-            style={
-              styles.section
-            }
-          >
-            <View
-              style={
-                styles.sectionHeadingRow
-              }
-            >
-              <View>
-                <Text
-                  style={
-                    styles.eyebrow
-                  }
-                >
-                  FROM YOU
-                </Text>
-
-                <Text
-                  style={
-                    styles.sectionTitleNoMargin
-                  }
-                >
-                  On NOW.
-                </Text>
-              </View>
-
-              <Pressable
-                onPress={() =>
-                  router.push(
-                    '/create-post'
-                  )
-                }
-              >
-                <Text
-                  style={[
-                    styles.addText,
-                    {
-                      color:
-                        profileColor,
-                    },
-                  ]}
-                >
-                  POST +
-                </Text>
-              </Pressable>
-            </View>
-
-
-            {posts.length ===
-            0 ? (
-              <View
-                style={
-                  styles.emptyCard
-                }
-              >
-                <Text
-                  style={
-                    styles.emptyText
-                  }
-                >
-                  Your music posts
-                  will live here.
-                </Text>
-              </View>
-            ) : (
-              <View
-                style={
-                  styles.postList
-                }
-              >
-                {posts.map(
-                  (post) => (
-                    <Pressable
-                      key={
-                        post.id
-                      }
-                      style={({
-                        pressed,
-                      }) => [
-                        styles.postCard,
-                        pressed &&
-                          styles.pressed,
-                      ]}
-                      onPress={() =>
-                        router.push({
-                          pathname:
-                            '/post',
-                          params: {
-                            postId:
-                              post.id,
-                          },
-                        })
-                      }
-                    >
-                      <View
-                        style={
-                          styles.postTop
-                        }
-                      >
-                        <Text
-                          style={
-                            styles.postTime
-                          }
-                        >
-                          {formatPostTime(
-                            post.created_at
-                          )}
-                        </Text>
-
-                        <Text
-                          style={
-                            styles.postArrow
-                          }
-                        >
-                          →
-                        </Text>
-                      </View>
-
-                      {!!post.body && (
-                        <Text
-                          style={
-                            styles.postBody
-                          }
-                          numberOfLines={
-                            4
-                          }
-                        >
-                          {
-                            post.body
-                          }
-                        </Text>
-                      )}
-
-                      {!!post.photo_url && <Image source={{ uri: post.photo_url }}
-                        style={{ width: '100%', height: 220, borderRadius: 12, marginVertical: 10 }} resizeMode="cover" />}
-                      {Array.isArray(post.music_items) && post.music_items.length > 1 &&
-                        <Text style={{ color: '#345847', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
-                          COLLECTION · {post.music_items.length} TRACKS
-                        </Text>}
-                      <View
-                        style={
-                          styles.postMusic
-                        }
-                      >
-                        {post.artwork_url ? (
-                          <Image
-                            source={{
-                              uri:
-                                post.artwork_url,
-                            }}
-                            style={
-                              styles.postArtwork
-                            }
-                          />
-                        ) : (
-                          <View
-                            style={
-                              styles.postArtworkPlaceholder
-                            }
-                          >
-                            <Text
-                              style={
-                                styles.trackNote
-                              }
-                            >
-                              ♪
-                            </Text>
-                          </View>
-                        )}
-
-                        <View
-                          style={
-                            styles.postMusicInfo
-                          }
-                        >
-                          <Text
-                            style={
-                              styles.postSong
-                            }
-                            numberOfLines={
-                              1
-                            }
-                          >
-                            {
-                              post.song_title
-                            }
-                          </Text>
-
-                          <Text
-                            style={
-                              styles.postArtist
-                            }
-                            numberOfLines={
-                              1
-                            }
-                          >
-                            {
-                              post.artist_name
-                            }
-                          </Text>
-                        </View>
-                      </View>
-                    </Pressable>
-                  )
-                )}
-              </View>
-            )}
-
-          </View>
-
           <View
             style={
               styles.section
@@ -1998,71 +2002,6 @@ export default function MyProfileScreen() {
               </Text>
             </View>
           </View>
-
-          <View
-            style={
-              styles.eraSection
-            }
-          >
-            <Text
-              style={
-                styles.eyebrow
-              }
-            >
-              ERAS
-            </Text>
-
-            <Text
-              style={
-                styles.eraTitle
-              }
-            >
-              Your sound changes.
-              NOW remembers it.
-            </Text>
-
-            <Text
-              style={
-                styles.eraCopy
-              }
-            >
-              The artists, albums,
-              shows and moments that
-              defined a chapter of
-              your life.
-            </Text>
-
-            <View
-              style={[
-                styles.eraCard,
-                {
-                  borderColor:
-                    `${profileColor}35`,
-                },
-              ]}
-            >
-              <Text
-                style={
-                  styles.eraSeason
-                }
-              >
-                FALL '26
-              </Text>
-
-              <Text
-                style={[
-                  styles.eraComing,
-                  {
-                    color:
-                      profileColor,
-                  },
-                ]}
-              >
-                COMING SOON
-              </Text>
-            </View>
-          </View>
-
           <Pressable
             style={({
               pressed,
@@ -2099,6 +2038,72 @@ export default function MyProfileScreen() {
               </Text>
             </View>
           </Pressable>
+          </>}
+          {worldTab === 'Eras' && <>
+          <View
+            style={
+              styles.eraSection
+            }
+          >
+            <Text
+              style={
+                styles.eyebrow
+              }
+            >
+              ERAS
+            </Text>
+
+            <Text
+              style={
+                styles.eraTitle
+              }
+            >
+              Your sound changes.
+              OVRLEE remembers it.
+            </Text>
+
+            <Text
+              style={
+                styles.eraCopy
+              }
+            >
+              The artists, albums,
+              shows and moments that
+              defined a chapter of
+              your life.
+            </Text>
+
+            <View
+              style={[
+                styles.eraCard,
+                {
+                  borderColor:
+                    `${profileColor}35`,
+                },
+              ]}
+            >
+              <Text
+                style={
+                  styles.eraSeason
+                }
+              >
+                Your chapters
+              </Text>
+
+              <Text
+                style={[
+                  styles.eraComing,
+                  {
+                    color:
+                      profileColor,
+                  },
+                ]}
+              >
+                COMING SOON
+              </Text>
+            </View>
+          </View>
+          </>}
 
           <Text
             style={
