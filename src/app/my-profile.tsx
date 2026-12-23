@@ -13,10 +13,12 @@ import {
 } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   SafeAreaView,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -157,6 +159,8 @@ const formatArtworkUrl = (
 
 export default function MyProfileScreen() {
   const [worldTab, setWorldTab] = useState<WorldTab>('World');
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [socialCounts, setSocialCounts] = useState<{ followers: number | null; following: number | null }>({ followers: null, following: null });
   const [
     profile,
     setProfile,
@@ -261,12 +265,15 @@ export default function MyProfileScreen() {
           return;
         }
 
+        setAccountId(user.id);
         const [
           profileResult,
           dnaResult,
           presenceResult,
           postsResult,
           attendanceResult,
+          followersResult,
+          followingResult,
         ] =
           await Promise.all([
             supabase
@@ -352,7 +359,10 @@ export default function MyProfileScreen() {
                 'status',
                 'going'
               ),
+            supabase.from('user_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', user.id),
+            supabase.from('user_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', user.id),
           ]);
+        setSocialCounts({ followers: followersResult.error ? null : followersResult.count, following: followingResult.error ? null : followingResult.count });
 
         if (
           profileResult.error
@@ -869,6 +879,13 @@ export default function MyProfileScreen() {
     !!presence?.song_title &&
     !!presence?.artist_name;
 
+  const shareWorld = async () => {
+    if (!accountId) return;
+    try {
+      const link = `musicsocial://profile?userId=${encodeURIComponent(accountId)}`;
+      await Share.share({ message: `Explore ${profile?.display_name || profile?.username || 'my'}'s World on OVRLEE.\n${link}` });
+    } catch { Alert.alert('Unable to share', 'Please try again.'); }
+  };
   const profileColor = readableAccent(profile?.profile_color);
 
   const initial =
@@ -1071,7 +1088,7 @@ export default function MyProfileScreen() {
                     styles.editButtonText
                   }
                 >
-                  Edit profile
+                  Edit World
                 </Text>
               </Pressable>
 
@@ -1104,6 +1121,8 @@ export default function MyProfileScreen() {
                 </Text>
               )}
 
+              <Pressable accessibilityRole="button" accessibilityLabel="Share World (OVRLEE app link)" disabled={!accountId} onPress={() => void shareWorld()} style={styles.shareWorld}><Text style={styles.shareWorldText}>Share ↗</Text></Pressable>
+
               {!!profile?.bio && (
                 <Text
                   style={
@@ -1114,6 +1133,9 @@ export default function MyProfileScreen() {
                 </Text>
               )}
 
+              {accountId && <View style={styles.ownerCounts}>
+                {(['followers', 'following'] as const).map(tab => socialCounts[tab] !== null && <Pressable key={tab} accessibilityRole="button" onPress={() => router.push({ pathname: '/follows', params: { userId: accountId, tab, name: profile?.display_name || 'Listener' } })} style={styles.countAction}><Text style={styles.ownerCount}><Text style={styles.ownerCountNumber}>{socialCounts[tab]}</Text> {tab}</Text></Pressable>)}
+              </View>}
               {onNow && (
                 <View
                   style={
@@ -2125,6 +2147,12 @@ export default function MyProfileScreen() {
 
 const styles =
   StyleSheet.create({
+    ownerCounts: { flexDirection: 'row', gap: 18, marginTop: 8 },
+    countAction: { minHeight: 44, justifyContent: 'center' },
+    ownerCount: { fontSize: 13, color: '#645F55' },
+    ownerCountNumber: { color: '#25241F', fontWeight: '600' },
+    shareWorld: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+    shareWorldText: { color: '#345847', fontSize: 13, fontWeight: '600' },
     screen: {
       flex: 1,
       backgroundColor:
@@ -2196,11 +2224,11 @@ const styles =
       overflow: 'hidden',
       backgroundColor:
         '#FAF8F3',
-      marginBottom: 35,
+      marginBottom: 15,
     },
 
     headerImageArea: {
-      height: 145,
+      height: 168,
       backgroundColor:
         '#EAE5DB',
     },
@@ -2267,6 +2295,7 @@ const styles =
     },
 
     editButton: {
+      backgroundColor: '#25241F',
       position: 'absolute',
       right: 18,
       top: 13,
@@ -2281,8 +2310,8 @@ const styles =
     },
 
     editButtonText: {
-      color: '#25241F',
-      fontSize: 10,
+      color: '#FFFFFF',
+      fontSize: 13,
       fontWeight: '600',
       letterSpacing: 0.2,
     },
