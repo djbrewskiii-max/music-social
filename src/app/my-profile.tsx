@@ -2110,7 +2110,7 @@ export default function MyProfileScreen() {
           </Text>
         </ScrollView>
 
-        <BottomNav
+        <BottomNav editorial
           active="profile"
         />
       </View>
