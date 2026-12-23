@@ -22,6 +22,7 @@ import {
 import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
+import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
 
 type Profile = {
   user_id: string | null;
@@ -82,6 +83,8 @@ type PostRow = {
   album_name: string | null;
   artwork_url: string | null;
   apple_music_id: string | null;
+  photo_url: string | null;
+  music_items: { id?: string; song: string; artist: string; artworkUrl?: string }[] | null;
 };
 
 type ConcertRow = {
@@ -144,6 +147,7 @@ const trackKey = (
   )}`;
 
 export default function ProfileScreen() {
+  const [worldTab, setWorldTab] = useState<WorldTab>('World');
   const { userId } =
     useLocalSearchParams<{
       userId?: string;
@@ -220,6 +224,7 @@ export default function ProfileScreen() {
     useState(true);
 
   useEffect(() => {
+    setWorldTab('World');
     loadProfile();
   }, [userId]);
 
@@ -313,7 +318,7 @@ export default function ProfileScreen() {
             supabase
               .from('posts')
               .select(
-                'id, created_at, user_id, body, song_title, artist_name, album_name, artwork_url, apple_music_id'
+                'id, created_at, user_id, body, song_title, artist_name, album_name, artwork_url, apple_music_id, photo_url, music_items'
               )
               .eq(
                 'user_id',
@@ -326,7 +331,7 @@ export default function ProfileScreen() {
                     false,
                 }
               )
-              .limit(5),
+              .limit(30),
 
             supabase
               .from(
@@ -1245,173 +1250,11 @@ export default function ProfileScreen() {
           {isBlocked && <Text style={styles.blockNotice}>You've blocked this account.</Text>}
         </View>
 
+        {!isBlocked && !blockedByOther && <>
+          <WorldTabs active={worldTab} onChange={setWorldTab} />
+          {worldTab === 'World' && <>
         {!isBlocked && !blockedByOther && <CoreFourSection userId={typeof userId === 'string' ? userId : null} />}
-
-        {!isBlocked && !blockedByOther && hasPresenceSong && (
-          <View
-            style={
-              styles.nowSection
-            }
-          >
-            <View
-              style={
-                styles.sectionHeader
-              }
-            >
-              <View>
-                <Text
-                  style={[
-                    styles.sectionEyebrow,
-
-                    listeningNow &&
-                      styles.liveEyebrow,
-                  ]}
-                >
-                  {listeningNow
-                    ? 'PLAYING NOW'
-                    : 'LAST PLAYED'}
-                </Text>
-
-                <Text
-                  style={
-                    styles.sectionTitle
-                  }
-                >
-                  {listeningNow ? 'Right now.' : 'Last Played'}
-                </Text>
-              </View>
-
-              {listeningNow && (
-                <View
-                  style={
-                    styles.liveIndicator
-                  }
-                >
-                  <View
-                    style={
-                      styles.liveDot
-                    }
-                  />
-
-                  <Text
-                    style={
-                      styles.liveText
-                    }
-                  >
-                    LIVE
-                  </Text>
-                </View>
-              )}
-            </View>
-
-            <Pressable
-              style={({
-                pressed,
-              }) => [
-                styles.heroMusicCard,
-
-                pressed &&
-                  styles.cardPressed,
-              ]}
-              onPress={() =>
-                openAppleMusic(
-                  presence!
-                    .song_title!,
-                  presence!
-                    .artist_name!,
-                  presence!
-                    .apple_music_id
-                )
-              }
-            >
-              {presence?.artwork_url ? (
-                <Image
-                  source={{
-                    uri:
-                      presence.artwork_url,
-                  }}
-                  style={
-                    styles.heroArtwork
-                  }
-                />
-              ) : (
-                <View
-                  style={
-                    styles.heroArtworkPlaceholder
-                  }
-                >
-                  <Text
-                    style={
-                      styles.heroNote
-                    }
-                  >
-                    ♪
-                  </Text>
-                </View>
-              )}
-
-              <View
-                style={
-                  styles.heroMusicInfo
-                }
-              >
-                <Text
-                  style={
-                    styles.heroSong
-                  }
-                  numberOfLines={
-                    2
-                  }
-                >
-                  {
-                    presence
-                      ?.song_title
-                  }
-                </Text>
-
-                <Text
-                  style={
-                    styles.heroArtist
-                  }
-                  numberOfLines={
-                    1
-                  }
-                >
-                  {
-                    presence
-                      ?.artist_name
-                  }
-                </Text>
-
-                <Text
-                  style={
-                    styles.listenLabel
-                  }
-                >
-                  OPEN IN APPLE MUSIC
-                </Text>
-              </View>
-
-              <View
-                style={
-                  styles.playCircle
-                }
-              >
-                <Text
-                  style={
-                    styles.playIcon
-                  }
-                >
-                  ▶
-                </Text>
-              </View>
-            </Pressable>
-          </View>
-        )}
-
-
-
-        {!isBlocked && !blockedByOther && <><View
+        <View
           style={
             styles.section
           }
@@ -1546,7 +1389,6 @@ export default function ProfileScreen() {
 
           <UnifiedRotation userId={typeof userId === 'string' ? userId : null} fallbackTracks={rotationTracks} hideHeading />
                   </View>
-
         <View
           style={
             styles.section
@@ -1850,7 +1692,358 @@ export default function ProfileScreen() {
             </View>
           )}
         </View>
+          </>}
+          {(worldTab === 'World' || worldTab === 'Collections') && <WorldCollections posts={posts} onOpen={openPost} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
+          {(worldTab === 'World' || worldTab === 'Posts') && <>
+        <View
+          style={
+            styles.section
+          }
+        >
+          <View
+            style={
+              styles.sectionHeader
+            }
+          >
+            <View>
+              <Text
+                style={
+                  styles.sectionEyebrow
+                }
+              >
+                FROM{' '}
+                {(
+                  profile.display_name ||
+                  'THEM'
+                ).toUpperCase()}
+              </Text>
 
+              <Text
+                style={
+                  styles.sectionTitle
+                }
+              >
+                On NOW.
+              </Text>
+            </View>
+          </View>
+
+
+          {posts.length ===
+          0 ? (
+            <View
+              style={
+                styles.emptySection
+              }
+            >
+              <Text
+                style={
+                  styles.emptySectionText
+                }
+              >
+                They haven't posted
+                anything yet.
+              </Text>
+            </View>
+          ) : (
+            <View
+              style={
+                styles.postList
+              }
+            >
+              {(worldTab === 'World' ? posts.slice(0, 3) : posts).map(
+                (post) => (
+                  <Pressable
+                    key={
+                      post.id
+                    }
+                    style={({
+                      pressed,
+                    }) => [
+                      styles.postCard,
+
+                      pressed &&
+                        styles.cardPressed,
+                    ]}
+                    onPress={() =>
+                      openPost(
+                        post.id
+                      )
+                    }
+                  >
+                    <View
+                      style={
+                        styles.postMeta
+                      }
+                    >
+                      <Text
+                        style={
+                          styles.postTime
+                        }
+                      >
+                        {formatPostTime(
+                          post.created_at
+                        )}
+                      </Text>
+
+                      <Text
+                        style={
+                          styles.postArrow
+                        }
+                      >
+                        →
+                      </Text>
+                    </View>
+
+                    {!!post.body && (
+                      <Text
+                        style={
+                          styles.postBody
+                        }
+                        numberOfLines={
+                          4
+                        }
+                      >
+                        {
+                          post.body
+                        }
+                      </Text>
+                    )}
+
+                    {!!post.photo_url && <Image source={{ uri: post.photo_url }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12, marginBottom: 12 }} resizeMode="cover" />}
+                    <View
+                      style={
+                        styles.postMusic
+                      }
+                    >
+                      {post.artwork_url ? (
+                        <Image
+                          source={{
+                            uri:
+                              post.artwork_url,
+                          }}
+                          style={
+                            styles.postArtwork
+                          }
+                        />
+                      ) : (
+                        <View
+                          style={
+                            styles.postArtworkPlaceholder
+                          }
+                        >
+                          <Text
+                            style={
+                              styles.postNote
+                            }
+                          >
+                            ♪
+                          </Text>
+                        </View>
+                      )}
+
+                      <View
+                        style={
+                          styles.postMusicInfo
+                        }
+                      >
+                        <Text
+                          style={
+                            styles.postSong
+                          }
+                          numberOfLines={
+                            1
+                          }
+                        >
+                          {
+                            post.song_title
+                          }
+                        </Text>
+
+                        <Text
+                          style={
+                            styles.postArtist
+                          }
+                          numberOfLines={
+                            1
+                          }
+                        >
+                          {
+                            post.artist_name
+                          }
+                        </Text>
+                      </View>
+                    </View>
+                  </Pressable>
+                )
+              )}
+            </View>
+          )}
+
+        </View>
+          </>}
+          {worldTab === 'Activity' && <>
+        {!isBlocked && !blockedByOther && hasPresenceSong && (
+          <View
+            style={
+              styles.nowSection
+            }
+          >
+            <View
+              style={
+                styles.sectionHeader
+              }
+            >
+              <View>
+                <Text
+                  style={[
+                    styles.sectionEyebrow,
+
+                    listeningNow &&
+                      styles.liveEyebrow,
+                  ]}
+                >
+                  {listeningNow
+                    ? 'PLAYING NOW'
+                    : 'LAST PLAYED'}
+                </Text>
+
+                <Text
+                  style={
+                    styles.sectionTitle
+                  }
+                >
+                  {listeningNow ? 'Right now.' : 'Last Played'}
+                </Text>
+              </View>
+
+              {listeningNow && (
+                <View
+                  style={
+                    styles.liveIndicator
+                  }
+                >
+                  <View
+                    style={
+                      styles.liveDot
+                    }
+                  />
+
+                  <Text
+                    style={
+                      styles.liveText
+                    }
+                  >
+                    LIVE
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            <Pressable
+              style={({
+                pressed,
+              }) => [
+                styles.heroMusicCard,
+
+                pressed &&
+                  styles.cardPressed,
+              ]}
+              onPress={() =>
+                openAppleMusic(
+                  presence!
+                    .song_title!,
+                  presence!
+                    .artist_name!,
+                  presence!
+                    .apple_music_id
+                )
+              }
+            >
+              {presence?.artwork_url ? (
+                <Image
+                  source={{
+                    uri:
+                      presence.artwork_url,
+                  }}
+                  style={
+                    styles.heroArtwork
+                  }
+                />
+              ) : (
+                <View
+                  style={
+                    styles.heroArtworkPlaceholder
+                  }
+                >
+                  <Text
+                    style={
+                      styles.heroNote
+                    }
+                  >
+                    ♪
+                  </Text>
+                </View>
+              )}
+
+              <View
+                style={
+                  styles.heroMusicInfo
+                }
+              >
+                <Text
+                  style={
+                    styles.heroSong
+                  }
+                  numberOfLines={
+                    2
+                  }
+                >
+                  {
+                    presence
+                      ?.song_title
+                  }
+                </Text>
+
+                <Text
+                  style={
+                    styles.heroArtist
+                  }
+                  numberOfLines={
+                    1
+                  }
+                >
+                  {
+                    presence
+                      ?.artist_name
+                  }
+                </Text>
+
+                <Text
+                  style={
+                    styles.listenLabel
+                  }
+                >
+                  OPEN IN APPLE MUSIC
+                </Text>
+              </View>
+
+              <View
+                style={
+                  styles.playCircle
+                }
+              >
+                <Text
+                  style={
+                    styles.playIcon
+                  }
+                >
+                  ▶
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        )}
         <View
           style={
             styles.section
@@ -2034,193 +2227,8 @@ export default function ProfileScreen() {
             </ScrollView>
           )}
         </View>
-
-        <View
-          style={
-            styles.section
-          }
-        >
-          <View
-            style={
-              styles.sectionHeader
-            }
-          >
-            <View>
-              <Text
-                style={
-                  styles.sectionEyebrow
-                }
-              >
-                FROM{' '}
-                {(
-                  profile.display_name ||
-                  'THEM'
-                ).toUpperCase()}
-              </Text>
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                On NOW.
-              </Text>
-            </View>
-          </View>
-
-
-          {posts.length ===
-          0 ? (
-            <View
-              style={
-                styles.emptySection
-              }
-            >
-              <Text
-                style={
-                  styles.emptySectionText
-                }
-              >
-                They haven't posted
-                anything yet.
-              </Text>
-            </View>
-          ) : (
-            <View
-              style={
-                styles.postList
-              }
-            >
-              {posts.map(
-                (post) => (
-                  <Pressable
-                    key={
-                      post.id
-                    }
-                    style={({
-                      pressed,
-                    }) => [
-                      styles.postCard,
-
-                      pressed &&
-                        styles.cardPressed,
-                    ]}
-                    onPress={() =>
-                      openPost(
-                        post.id
-                      )
-                    }
-                  >
-                    <View
-                      style={
-                        styles.postMeta
-                      }
-                    >
-                      <Text
-                        style={
-                          styles.postTime
-                        }
-                      >
-                        {formatPostTime(
-                          post.created_at
-                        )}
-                      </Text>
-
-                      <Text
-                        style={
-                          styles.postArrow
-                        }
-                      >
-                        →
-                      </Text>
-                    </View>
-
-                    {!!post.body && (
-                      <Text
-                        style={
-                          styles.postBody
-                        }
-                        numberOfLines={
-                          4
-                        }
-                      >
-                        {
-                          post.body
-                        }
-                      </Text>
-                    )}
-
-                    <View
-                      style={
-                        styles.postMusic
-                      }
-                    >
-                      {post.artwork_url ? (
-                        <Image
-                          source={{
-                            uri:
-                              post.artwork_url,
-                          }}
-                          style={
-                            styles.postArtwork
-                          }
-                        />
-                      ) : (
-                        <View
-                          style={
-                            styles.postArtworkPlaceholder
-                          }
-                        >
-                          <Text
-                            style={
-                              styles.postNote
-                            }
-                          >
-                            ♪
-                          </Text>
-                        </View>
-                      )}
-
-                      <View
-                        style={
-                          styles.postMusicInfo
-                        }
-                      >
-                        <Text
-                          style={
-                            styles.postSong
-                          }
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {
-                            post.song_title
-                          }
-                        </Text>
-
-                        <Text
-                          style={
-                            styles.postArtist
-                          }
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {
-                            post.artist_name
-                          }
-                        </Text>
-                      </View>
-                    </View>
-                  </Pressable>
-                )
-              )}
-            </View>
-          )}
-
-        </View>
-
+          </>}
+          {worldTab === 'Eras' && <>
         <View
           style={
             styles.eraTeaser
@@ -2240,7 +2248,7 @@ export default function ProfileScreen() {
             }
           >
             Their sound changes.
-            NOW remembers it.
+            OVRLEE remembers it.
           </Text>
 
           <Text
@@ -2263,7 +2271,7 @@ export default function ProfileScreen() {
                 styles.eraSeason
               }
             >
-              FALL '26
+              Their chapters
             </Text>
 
             <Text
@@ -2274,7 +2282,9 @@ export default function ProfileScreen() {
               COMING SOON
             </Text>
           </View>
-        </View></>}
+        </View>
+          </>}
+        </>}
 
         {!isBlocked && !blockedByOther && <Text
           style={
