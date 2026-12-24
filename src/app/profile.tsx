@@ -23,6 +23,8 @@ import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
 import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
+import { useWorldLayout } from '../use-world-layout';
+import { visibleModules, type ModuleId } from '../world-layout';
 
 type Profile = {
   user_id: string | null;
@@ -152,6 +154,7 @@ export default function ProfileScreen() {
     useLocalSearchParams<{
       userId?: string;
     }>();
+  const worldLayout = useWorldLayout(typeof userId === 'string' ? userId : null);
 
   const [viewerId, setViewerId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -1252,9 +1255,12 @@ export default function ProfileScreen() {
 
         {!isBlocked && !blockedByOther && <>
           <WorldTabs active={worldTab} onChange={setWorldTab} />
-          {worldTab === 'World' && <>
-        {!isBlocked && !blockedByOther && <CoreFourSection userId={typeof userId === 'string' ? userId : null} />}
-        <View
+          {((worldTab === 'World' ? visibleModules(worldLayout.layout) : worldTab === 'Posts' ? ['posts'] : worldTab === 'Collections' ? ['collections'] : []) as ModuleId[]).map(module => <View key={module}>
+            {module === 'core' && <>
+<CoreFourSection userId={typeof userId === 'string' ? userId : null} />
+            </>}
+            {module === 'rotation' && <>
+<View
           style={
             styles.section
           }
@@ -1389,6 +1395,198 @@ export default function ProfileScreen() {
 
           <UnifiedRotation userId={typeof userId === 'string' ? userId : null} fallbackTracks={rotationTracks} hideHeading />
                   </View>
+            </>}
+            {module === 'collections' && <WorldCollections posts={posts} onOpen={openPost} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
+            {module === 'posts' && <>
+        <View
+          style={
+            styles.section
+          }
+        >
+          <View
+            style={
+              styles.sectionHeader
+            }
+          >
+            <View>
+              <Text
+                style={
+                  styles.sectionEyebrow
+                }
+              >
+                FROM{' '}
+                {(
+                  profile.display_name ||
+                  'THEM'
+                ).toUpperCase()}
+              </Text>
+
+              <Text
+                style={
+                  styles.sectionTitle
+                }
+              >
+                On NOW.
+              </Text>
+            </View>
+          </View>
+
+
+          {posts.length ===
+          0 ? (
+            <View
+              style={
+                styles.emptySection
+              }
+            >
+              <Text
+                style={
+                  styles.emptySectionText
+                }
+              >
+                They haven't posted
+                anything yet.
+              </Text>
+            </View>
+          ) : (
+            <View
+              style={
+                styles.postList
+              }
+            >
+              {(worldTab === 'World' ? posts.slice(0, 3) : posts).map(
+                (post) => (
+                  <Pressable
+                    key={
+                      post.id
+                    }
+                    style={({
+                      pressed,
+                    }) => [
+                      styles.postCard,
+
+                      pressed &&
+                        styles.cardPressed,
+                    ]}
+                    onPress={() =>
+                      openPost(
+                        post.id
+                      )
+                    }
+                  >
+                    <View
+                      style={
+                        styles.postMeta
+                      }
+                    >
+                      <Text
+                        style={
+                          styles.postTime
+                        }
+                      >
+                        {formatPostTime(
+                          post.created_at
+                        )}
+                      </Text>
+
+                      <Text
+                        style={
+                          styles.postArrow
+                        }
+                      >
+                        →
+                      </Text>
+                    </View>
+
+                    {!!post.body && (
+                      <Text
+                        style={
+                          styles.postBody
+                        }
+                        numberOfLines={
+                          4
+                        }
+                      >
+                        {
+                          post.body
+                        }
+                      </Text>
+                    )}
+
+                    {!!post.photo_url && <Image source={{ uri: post.photo_url }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12, marginBottom: 12 }} resizeMode="cover" />}
+                    <View
+                      style={
+                        styles.postMusic
+                      }
+                    >
+                      {post.artwork_url ? (
+                        <Image
+                          source={{
+                            uri:
+                              post.artwork_url,
+                          }}
+                          style={
+                            styles.postArtwork
+                          }
+                        />
+                      ) : (
+                        <View
+                          style={
+                            styles.postArtworkPlaceholder
+                          }
+                        >
+                          <Text
+                            style={
+                              styles.postNote
+                            }
+                          >
+                            ♪
+                          </Text>
+                        </View>
+                      )}
+
+                      <View
+                        style={
+                          styles.postMusicInfo
+                        }
+                      >
+                        <Text
+                          style={
+                            styles.postSong
+                          }
+                          numberOfLines={
+                            1
+                          }
+                        >
+                          {
+                            post.song_title
+                          }
+                        </Text>
+
+                        <Text
+                          style={
+                            styles.postArtist
+                          }
+                          numberOfLines={
+                            1
+                          }
+                        >
+                          {
+                            post.artist_name
+                          }
+                        </Text>
+                      </View>
+                    </View>
+                  </Pressable>
+                )
+              )}
+            </View>
+          )}
+
+        </View>
+            </>}
+          </View>)}
+          {worldTab === 'World' && <>
         <View
           style={
             styles.section
@@ -1691,195 +1889,6 @@ export default function ProfileScreen() {
               </Pressable>
             </View>
           )}
-        </View>
-          </>}
-          {(worldTab === 'World' || worldTab === 'Collections') && <WorldCollections posts={posts} onOpen={openPost} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
-          {(worldTab === 'World' || worldTab === 'Posts') && <>
-        <View
-          style={
-            styles.section
-          }
-        >
-          <View
-            style={
-              styles.sectionHeader
-            }
-          >
-            <View>
-              <Text
-                style={
-                  styles.sectionEyebrow
-                }
-              >
-                FROM{' '}
-                {(
-                  profile.display_name ||
-                  'THEM'
-                ).toUpperCase()}
-              </Text>
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                On NOW.
-              </Text>
-            </View>
-          </View>
-
-
-          {posts.length ===
-          0 ? (
-            <View
-              style={
-                styles.emptySection
-              }
-            >
-              <Text
-                style={
-                  styles.emptySectionText
-                }
-              >
-                They haven't posted
-                anything yet.
-              </Text>
-            </View>
-          ) : (
-            <View
-              style={
-                styles.postList
-              }
-            >
-              {(worldTab === 'World' ? posts.slice(0, 3) : posts).map(
-                (post) => (
-                  <Pressable
-                    key={
-                      post.id
-                    }
-                    style={({
-                      pressed,
-                    }) => [
-                      styles.postCard,
-
-                      pressed &&
-                        styles.cardPressed,
-                    ]}
-                    onPress={() =>
-                      openPost(
-                        post.id
-                      )
-                    }
-                  >
-                    <View
-                      style={
-                        styles.postMeta
-                      }
-                    >
-                      <Text
-                        style={
-                          styles.postTime
-                        }
-                      >
-                        {formatPostTime(
-                          post.created_at
-                        )}
-                      </Text>
-
-                      <Text
-                        style={
-                          styles.postArrow
-                        }
-                      >
-                        →
-                      </Text>
-                    </View>
-
-                    {!!post.body && (
-                      <Text
-                        style={
-                          styles.postBody
-                        }
-                        numberOfLines={
-                          4
-                        }
-                      >
-                        {
-                          post.body
-                        }
-                      </Text>
-                    )}
-
-                    {!!post.photo_url && <Image source={{ uri: post.photo_url }} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 12, marginBottom: 12 }} resizeMode="cover" />}
-                    <View
-                      style={
-                        styles.postMusic
-                      }
-                    >
-                      {post.artwork_url ? (
-                        <Image
-                          source={{
-                            uri:
-                              post.artwork_url,
-                          }}
-                          style={
-                            styles.postArtwork
-                          }
-                        />
-                      ) : (
-                        <View
-                          style={
-                            styles.postArtworkPlaceholder
-                          }
-                        >
-                          <Text
-                            style={
-                              styles.postNote
-                            }
-                          >
-                            ♪
-                          </Text>
-                        </View>
-                      )}
-
-                      <View
-                        style={
-                          styles.postMusicInfo
-                        }
-                      >
-                        <Text
-                          style={
-                            styles.postSong
-                          }
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {
-                            post.song_title
-                          }
-                        </Text>
-
-                        <Text
-                          style={
-                            styles.postArtist
-                          }
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {
-                            post.artist_name
-                          }
-                        </Text>
-                      </View>
-                    </View>
-                  </Pressable>
-                )
-              )}
-            </View>
-          )}
-
         </View>
           </>}
           {worldTab === 'Activity' && <>
