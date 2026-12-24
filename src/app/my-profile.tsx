@@ -30,6 +30,9 @@ import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
 import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
+import { useWorldLayout } from '../use-world-layout';
+import { visibleModules, type ModuleId, type WorldLayout } from '../world-layout';
+import WorldBuilder from '../components/WorldBuilder';
 
 type Profile = {
   display_name: string | null;
@@ -160,6 +163,8 @@ const formatArtworkUrl = (
 export default function MyProfileScreen() {
   const [worldTab, setWorldTab] = useState<WorldTab>('World');
   const [accountId, setAccountId] = useState<string | null>(null);
+  const worldLayout = useWorldLayout(accountId);
+  const [draftLayout, setDraftLayout] = useState<WorldLayout | null>(null);
   const [socialCounts, setSocialCounts] = useState<{ followers: number | null; following: number | null }>({ followers: null, following: null });
   const [
     profile,
@@ -1171,8 +1176,12 @@ export default function MyProfileScreen() {
           </View>
 
           <WorldTabs active={worldTab} onChange={setWorldTab} />
-          {worldTab === 'World' && <>
+          {worldTab === 'World' && (draftLayout ? <WorldBuilder layout={draftLayout} onPreview={setDraftLayout} onCancel={() => setDraftLayout(null)} onSave={async next => {await worldLayout.save(next); setDraftLayout(null);}} /> : <Pressable accessibilityRole="button" disabled={!worldLayout.ready} onPress={() => setDraftLayout(worldLayout.layout)} style={{minHeight:44, justifyContent:'center', marginBottom:12}}><Text style={{color:'#345847',fontSize:15,fontWeight:'600'}}>Customize your World ↗</Text>{worldLayout.error && <Text style={{color:'#645F55',fontSize:12}}>{worldLayout.error}</Text>}</Pressable>)}
+          {((worldTab === 'World' ? visibleModules(draftLayout ?? worldLayout.layout) : worldTab === 'Posts' ? ['posts'] : worldTab === 'Collections' ? ['collections'] : []) as ModuleId[]).map(module => <View key={module}>
+            {module === 'core' && <>
           <CoreFourSection owner />
+            </>}
+            {module === 'rotation' && <>
           <View
             style={
               styles.section
@@ -1380,9 +1389,9 @@ export default function MyProfileScreen() {
               )}
             </Pressable>
           </View>
-          </>}
-          {(worldTab === 'World' || worldTab === 'Collections') && <WorldCollections posts={posts} owner onOpen={id => router.push({ pathname: '/post', params: { postId: id } })} onCreate={() => router.push('/create-post')} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
-          {(worldTab === 'World' || worldTab === 'Posts') && <>
+            </>}
+            {module === 'collections' && <WorldCollections posts={posts} owner onOpen={id => router.push({ pathname: '/post', params: { postId: id } })} onCreate={() => router.push('/create-post')} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
+            {module === 'posts' && <>
           <View
             style={
               styles.section
@@ -1594,7 +1603,9 @@ export default function MyProfileScreen() {
             )}
 
           </View>
-          </>}
+            </>}
+          </View>)}
+
           {worldTab === 'Activity' && <>
           {hasPresenceSong && (
             <View
