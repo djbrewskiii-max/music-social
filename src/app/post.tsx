@@ -129,9 +129,8 @@ export default function PostDetailScreen() {
             {author.avatar ? <Image source={{ uri: author.avatar }} style={styles.avatar} /> : <View style={styles.avatar}><Text style={{ color: '#fff' }}>{author.name[0]}</Text></View>}
             <View><Text style={styles.authorName}>{author.name}</Text><Text style={styles.secondary}>@{author.username}</Text></View>
           </Pressable>
-          {showSequence ? <SequencePreview key={post.id} tracks={music} caption={post.body || ''} coverUri={photos[0]} author={author.username ? '@'+author.username : author.name} onOpenTrack={openMusic}/> : <>{!!post.body && <Text style={styles.caption}>{post.body}</Text>}
-          </>}
-          {showSequence && !!post.body && <Text style={styles.caption}>{post.body}</Text>}
+          {showSequence && <SequencePreview key={post.id} tracks={music} caption={post.body || ''} coverUri={photos[0]} author={author.username ? '@'+author.username : author.name} onOpenTrack={openMusic}/>}
+          {!!post.body && <Text style={styles.caption}>{post.body}</Text>}
           {photos.length > 0 && <View style={{ marginBottom: 20 }}>
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={e => setGalleryIndex(Math.round(e.nativeEvent.contentOffset.x / (width - 36)))}>
