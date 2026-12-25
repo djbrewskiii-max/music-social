@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { supabase } from '../supabase';
 import { getMusicProvider, type MusicProvider } from '../music-provider';
+import SequencePreview from '../components/SequencePreview';
 
 type Track = { id: string; song: string; artist: string; artworkUrl: string; album?: string };
 type NativePlayback = {
@@ -241,6 +242,10 @@ export default function CreatePostScreen() {
                 </Pressable>
               </View>
             </View>
+            {process.env.EXPO_PUBLIC_CONVERGENCE_PREVIEW === '1' && tracks.length > 0 && <SequencePreview tracks={tracks} caption={body} coverUri={photos[0]?.uri} onMove={(from,to)=>setTracks(current=>{
+              if(from<0||to<0||from>=current.length||to>=current.length||from===to) return current;
+              const next=[...current]; const [item]=next.splice(from,1); next.splice(to,0,item); return next;
+            })}/>}
             {!!error && <Text style={styles.error}>{error}</Text>}
             <Pressable style={[styles.publish, (!selected || posting) && styles.disabled]}
               disabled={!selected || posting} onPress={publish}>

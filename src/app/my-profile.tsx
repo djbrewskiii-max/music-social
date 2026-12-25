@@ -13,10 +13,12 @@ import {
 } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   SafeAreaView,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -27,6 +29,11 @@ import { refreshPresence } from '../presence';
 import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
+import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
+import ConvergencePreview, { CONVERGENCE_PREVIEW } from '../components/ConvergencePreview';
+import { useWorldLayout } from '../use-world-layout';
+import { visibleModules, type ModuleId, type WorldLayout } from '../world-layout';
+import WorldBuilder from '../components/WorldBuilder';
 
 type Profile = {
   display_name: string | null;
@@ -107,8 +114,19 @@ type AttendanceRow = {
     | null;
 };
 
-const DEFAULT_COLOR =
-  '#39E75F';
+const DEFAULT_COLOR = '#345847';
+
+// Keep personal color as a module accent, never as the reading surface.
+const readableAccent = (value: string | null | undefined) => {
+  if (!value || !/^#[0-9a-f]{6}$/i.test(value)) return DEFAULT_COLOR;
+  const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+  const linear = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  const luminance = (c: number[]) => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
+  const surface = luminance([244, 241, 235]);
+  let color = rgb;
+  while ((surface + 0.05) / (luminance(color) + 0.05) < 4.5) color = color.map(v => Math.floor(v * 0.9));
+  return '#' + color.map(v => v.toString(16).padStart(2, '0')).join('');
+};
 
 const ACTIVE_NOW_MS =
   60 * 1000;
@@ -144,6 +162,11 @@ const formatArtworkUrl = (
 };
 
 export default function MyProfileScreen() {
+  const [worldTab, setWorldTab] = useState<WorldTab>('World');
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const worldLayout = useWorldLayout(accountId);
+  const [draftLayout, setDraftLayout] = useState<WorldLayout | null>(null);
+  const [socialCounts, setSocialCounts] = useState<{ followers: number | null; following: number | null }>({ followers: null, following: null });
   const [
     profile,
     setProfile,
@@ -248,12 +271,15 @@ export default function MyProfileScreen() {
           return;
         }
 
+        setAccountId(user.id);
         const [
           profileResult,
           dnaResult,
           presenceResult,
           postsResult,
           attendanceResult,
+          followersResult,
+          followingResult,
         ] =
           await Promise.all([
             supabase
@@ -307,7 +333,7 @@ export default function MyProfileScreen() {
                     false,
                 }
               )
-              .limit(5),
+              .limit(30),
 
             supabase
               .from(
@@ -339,7 +365,10 @@ export default function MyProfileScreen() {
                 'status',
                 'going'
               ),
+            supabase.from('user_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', user.id),
+            supabase.from('user_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', user.id),
           ]);
+        setSocialCounts({ followers: followersResult.error ? null : followersResult.count, following: followingResult.error ? null : followingResult.count });
 
         if (
           profileResult.error
@@ -856,9 +885,14 @@ export default function MyProfileScreen() {
     !!presence?.song_title &&
     !!presence?.artist_name;
 
-  const profileColor =
-    profile?.profile_color ||
-    DEFAULT_COLOR;
+  const shareWorld = async () => {
+    if (!accountId) return;
+    try {
+      const link = `musicsocial://profile?userId=${encodeURIComponent(accountId)}`;
+      await Share.share({ message: `Explore ${profile?.display_name || profile?.username || 'my'}'s World on OVRLEE.\n${link}` });
+    } catch { Alert.alert('Unable to share', 'Please try again.'); }
+  };
+  const profileColor = readableAccent(profile?.profile_color);
 
   const initial =
     profile?.display_name
@@ -888,7 +922,7 @@ export default function MyProfileScreen() {
       >
         <ActivityIndicator
           size="large"
-          color="#ffffff"
+          color="#345847"
         />
 
         <Text
@@ -934,7 +968,7 @@ export default function MyProfileScreen() {
                   styles.logo
                 }
               >
-                NOW
+                ovrlee.
               </Text>
 
               <View
@@ -955,12 +989,13 @@ export default function MyProfileScreen() {
               hitSlop={14}
               style={{ padding: 10, marginRight: -10 }}
             >
-              <Text style={{ color: '#ffffff', fontSize: 26, fontWeight: '600' }}>⚙</Text>
+              <Text style={{ color: '#25241F', fontSize: 26, fontWeight: '600' }}>⚙</Text>
             </Pressable>
 
 
           </View>
 
+          {CONVERGENCE_PREVIEW && worldTab === 'World' && <ConvergencePreview />}
           <View
             style={
               styles.identityCard
@@ -1060,7 +1095,7 @@ export default function MyProfileScreen() {
                     styles.editButtonText
                   }
                 >
-                  EDIT PROFILE
+                  Edit World
                 </Text>
               </Pressable>
 
@@ -1093,6 +1128,8 @@ export default function MyProfileScreen() {
                 </Text>
               )}
 
+              <Pressable accessibilityRole="button" accessibilityLabel="Share World (OVRLEE app link)" disabled={!accountId} onPress={() => void shareWorld()} style={styles.shareWorld}><Text style={styles.shareWorldText}>Share ↗</Text></Pressable>
+
               {!!profile?.bio && (
                 <Text
                   style={
@@ -1103,6 +1140,9 @@ export default function MyProfileScreen() {
                 </Text>
               )}
 
+              {accountId && <View style={styles.ownerCounts}>
+                {(['followers', 'following'] as const).map(tab => socialCounts[tab] !== null && <Pressable key={tab} accessibilityRole="button" onPress={() => router.push({ pathname: '/follows', params: { userId: accountId, tab, name: profile?.display_name || 'Listener' } })} style={styles.countAction}><Text style={styles.ownerCount}><Text style={styles.ownerCountNumber}>{socialCounts[tab]}</Text> {tab}</Text></Pressable>)}
+              </View>}
               {onNow && (
                 <View
                   style={
@@ -1137,140 +1177,13 @@ export default function MyProfileScreen() {
             </View>
           </View>
 
-          {hasPresenceSong && (
-            <View
-              style={
-                styles.section
-              }
-            >
-              <Text
-                style={[
-                  styles.eyebrow,
-                  listeningNow && {
-                    color:
-                      profileColor,
-                  },
-                ]}
-              >
-                {listeningNow
-                  ? 'PLAYING NOW'
-                  : 'LAST PLAYED'}
-              </Text>
-
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                {listeningNow
-                  ? 'Right now.'
-                  : 'Last played.'}
-              </Text>
-
-              <View
-                style={
-                  styles.currentCard
-                }
-              >
-                {presence?.artwork_url ? (
-                  <Image
-                    source={{
-                      uri:
-                        presence.artwork_url,
-                    }}
-                    style={
-                      styles.currentArtwork
-                    }
-                  />
-                ) : (
-                  <View
-                    style={
-                      styles.currentArtworkPlaceholder
-                    }
-                  >
-                    <Text
-                      style={
-                        styles.musicNote
-                      }
-                    >
-                      ♪
-                    </Text>
-                  </View>
-                )}
-
-                <View
-                  style={
-                    styles.currentInfo
-                  }
-                >
-                  <Text
-                    style={
-                      styles.currentSong
-                    }
-                    numberOfLines={
-                      2
-                    }
-                  >
-                    {
-                      presence
-                        ?.song_title
-                    }
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.currentArtist
-                    }
-                    numberOfLines={
-                      1
-                    }
-                  >
-                    {
-                      presence
-                        ?.artist_name
-                    }
-                  </Text>
-                </View>
-
-                {listeningNow && (
-                  <View
-                    style={[
-                      styles.livePill,
-                      {
-                        borderColor:
-                          `${profileColor}55`,
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.livePillDot,
-                        {
-                          backgroundColor:
-                            profileColor,
-                        },
-                      ]}
-                    />
-
-                    <Text
-                      style={[
-                        styles.livePillText,
-                        {
-                          color:
-                            profileColor,
-                        },
-                      ]}
-                    >
-                      LIVE
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          )}
-
+          <WorldTabs active={worldTab} onChange={setWorldTab} />
+          {worldTab === 'World' && (draftLayout ? <WorldBuilder layout={draftLayout} onPreview={setDraftLayout} onCancel={() => setDraftLayout(null)} onSave={async next => {await worldLayout.save(next); setDraftLayout(null);}} /> : <Pressable accessibilityRole="button" disabled={!worldLayout.ready} onPress={() => setDraftLayout(worldLayout.layout)} style={{minHeight:44, justifyContent:'center', marginBottom:12}}><Text style={{color:'#345847',fontSize:15,fontWeight:'600'}}>Customize your World ↗</Text>{worldLayout.error && <Text style={{color:'#645F55',fontSize:12}}>{worldLayout.error}</Text>}</Pressable>)}
+          {((worldTab === 'World' ? visibleModules(draftLayout ?? worldLayout.layout) : worldTab === 'Posts' ? ['posts'] : worldTab === 'Collections' ? ['collections'] : []) as ModuleId[]).map(module => <View key={module}>
+            {module === 'core' && <>
           <CoreFourSection owner />
-
+            </>}
+            {module === 'rotation' && <>
           <View
             style={
               styles.section
@@ -1478,6 +1391,356 @@ export default function MyProfileScreen() {
               )}
             </Pressable>
           </View>
+            </>}
+            {module === 'collections' && <WorldCollections posts={posts} owner onOpen={id => router.push({ pathname: '/post', params: { postId: id } })} onCreate={() => router.push('/create-post')} preview={worldTab === 'World'} onViewAll={() => setWorldTab('Collections')} />}
+            {module === 'posts' && <>
+          <View
+            style={
+              styles.section
+            }
+          >
+            <View
+              style={
+                styles.sectionHeadingRow
+              }
+            >
+              <View>
+                <Text
+                  style={
+                    styles.eyebrow
+                  }
+                >
+                  FROM YOU
+                </Text>
+
+                <Text
+                  style={
+                    styles.sectionTitleNoMargin
+                  }
+                >
+                  On NOW.
+                </Text>
+              </View>
+
+              <Pressable
+                onPress={() =>
+                  router.push(
+                    '/create-post'
+                  )
+                }
+              >
+                <Text
+                  style={[
+                    styles.addText,
+                    {
+                      color:
+                        profileColor,
+                    },
+                  ]}
+                >
+                  POST +
+                </Text>
+              </Pressable>
+            </View>
+
+
+            {posts.length ===
+            0 ? (
+              <View
+                style={
+                  styles.emptyCard
+                }
+              >
+                <Text
+                  style={
+                    styles.emptyText
+                  }
+                >
+                  Your music posts
+                  will live here.
+                </Text>
+              </View>
+            ) : (
+              <View
+                style={
+                  styles.postList
+                }
+              >
+                {(worldTab === 'World' ? posts.slice(0, 3) : posts).map(
+                  (post) => (
+                    <Pressable
+                      key={
+                        post.id
+                      }
+                      style={({
+                        pressed,
+                      }) => [
+                        styles.postCard,
+                        pressed &&
+                          styles.pressed,
+                      ]}
+                      onPress={() =>
+                        router.push({
+                          pathname:
+                            '/post',
+                          params: {
+                            postId:
+                              post.id,
+                          },
+                        })
+                      }
+                    >
+                      <View
+                        style={
+                          styles.postTop
+                        }
+                      >
+                        <Text
+                          style={
+                            styles.postTime
+                          }
+                        >
+                          {formatPostTime(
+                            post.created_at
+                          )}
+                        </Text>
+
+                        <Text
+                          style={
+                            styles.postArrow
+                          }
+                        >
+                          →
+                        </Text>
+                      </View>
+
+                      {!!post.body && (
+                        <Text
+                          style={
+                            styles.postBody
+                          }
+                          numberOfLines={
+                            4
+                          }
+                        >
+                          {
+                            post.body
+                          }
+                        </Text>
+                      )}
+
+                      {!!post.photo_url && <Image source={{ uri: post.photo_url }}
+                        style={{ width: '100%', height: 220, borderRadius: 12, marginVertical: 10 }} resizeMode="cover" />}
+                      {Array.isArray(post.music_items) && post.music_items.length > 1 &&
+                        <Text style={{ color: '#345847', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
+                          COLLECTION · {post.music_items.length} TRACKS
+                        </Text>}
+                      <View
+                        style={
+                          styles.postMusic
+                        }
+                      >
+                        {post.artwork_url ? (
+                          <Image
+                            source={{
+                              uri:
+                                post.artwork_url,
+                            }}
+                            style={
+                              styles.postArtwork
+                            }
+                          />
+                        ) : (
+                          <View
+                            style={
+                              styles.postArtworkPlaceholder
+                            }
+                          >
+                            <Text
+                              style={
+                                styles.trackNote
+                              }
+                            >
+                              ♪
+                            </Text>
+                          </View>
+                        )}
+
+                        <View
+                          style={
+                            styles.postMusicInfo
+                          }
+                        >
+                          <Text
+                            style={
+                              styles.postSong
+                            }
+                            numberOfLines={
+                              1
+                            }
+                          >
+                            {
+                              post.song_title
+                            }
+                          </Text>
+
+                          <Text
+                            style={
+                              styles.postArtist
+                            }
+                            numberOfLines={
+                              1
+                            }
+                          >
+                            {
+                              post.artist_name
+                            }
+                          </Text>
+                        </View>
+                      </View>
+                    </Pressable>
+                  )
+                )}
+              </View>
+            )}
+
+          </View>
+            </>}
+          </View>)}
+
+          {worldTab === 'Activity' && <>
+          {hasPresenceSong && (
+            <View
+              style={
+                styles.section
+              }
+            >
+              <Text
+                style={[
+                  styles.eyebrow,
+                  listeningNow && {
+                    color:
+                      profileColor,
+                  },
+                ]}
+              >
+                {listeningNow
+                  ? 'PLAYING NOW'
+                  : 'LAST PLAYED'}
+              </Text>
+
+              <Text
+                style={
+                  styles.sectionTitle
+                }
+              >
+                {listeningNow
+                  ? 'Right now.'
+                  : 'Last played.'}
+              </Text>
+
+              <View
+                style={
+                  styles.currentCard
+                }
+              >
+                {presence?.artwork_url ? (
+                  <Image
+                    source={{
+                      uri:
+                        presence.artwork_url,
+                    }}
+                    style={
+                      styles.currentArtwork
+                    }
+                  />
+                ) : (
+                  <View
+                    style={
+                      styles.currentArtworkPlaceholder
+                    }
+                  >
+                    <Text
+                      style={
+                        styles.musicNote
+                      }
+                    >
+                      ♪
+                    </Text>
+                  </View>
+                )}
+
+                <View
+                  style={
+                    styles.currentInfo
+                  }
+                >
+                  <Text
+                    style={
+                      styles.currentSong
+                    }
+                    numberOfLines={
+                      2
+                    }
+                  >
+                    {
+                      presence
+                        ?.song_title
+                    }
+                  </Text>
+
+                  <Text
+                    style={
+                      styles.currentArtist
+                    }
+                    numberOfLines={
+                      1
+                    }
+                  >
+                    {
+                      presence
+                        ?.artist_name
+                    }
+                  </Text>
+                </View>
+
+                {listeningNow && (
+                  <View
+                    style={[
+                      styles.livePill,
+                      {
+                        borderColor:
+                          `${profileColor}55`,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.livePillDot,
+                        {
+                          backgroundColor:
+                            profileColor,
+                        },
+                      ]}
+                    />
+
+                    <Text
+                      style={[
+                        styles.livePillText,
+                        {
+                          color:
+                            profileColor,
+                        },
+                      ]}
+                    >
+                      LIVE
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          )}
+
 
           <View
             style={
@@ -1692,219 +1955,6 @@ export default function MyProfileScreen() {
               </ScrollView>
             )}
           </View>
-
-          <View
-            style={
-              styles.section
-            }
-          >
-            <View
-              style={
-                styles.sectionHeadingRow
-              }
-            >
-              <View>
-                <Text
-                  style={
-                    styles.eyebrow
-                  }
-                >
-                  FROM YOU
-                </Text>
-
-                <Text
-                  style={
-                    styles.sectionTitleNoMargin
-                  }
-                >
-                  On NOW.
-                </Text>
-              </View>
-
-              <Pressable
-                onPress={() =>
-                  router.push(
-                    '/create-post'
-                  )
-                }
-              >
-                <Text
-                  style={[
-                    styles.addText,
-                    {
-                      color:
-                        profileColor,
-                    },
-                  ]}
-                >
-                  POST +
-                </Text>
-              </Pressable>
-            </View>
-
-
-            {posts.length ===
-            0 ? (
-              <View
-                style={
-                  styles.emptyCard
-                }
-              >
-                <Text
-                  style={
-                    styles.emptyText
-                  }
-                >
-                  Your music posts
-                  will live here.
-                </Text>
-              </View>
-            ) : (
-              <View
-                style={
-                  styles.postList
-                }
-              >
-                {posts.map(
-                  (post) => (
-                    <Pressable
-                      key={
-                        post.id
-                      }
-                      style={({
-                        pressed,
-                      }) => [
-                        styles.postCard,
-                        pressed &&
-                          styles.pressed,
-                      ]}
-                      onPress={() =>
-                        router.push({
-                          pathname:
-                            '/post',
-                          params: {
-                            postId:
-                              post.id,
-                          },
-                        })
-                      }
-                    >
-                      <View
-                        style={
-                          styles.postTop
-                        }
-                      >
-                        <Text
-                          style={
-                            styles.postTime
-                          }
-                        >
-                          {formatPostTime(
-                            post.created_at
-                          )}
-                        </Text>
-
-                        <Text
-                          style={
-                            styles.postArrow
-                          }
-                        >
-                          →
-                        </Text>
-                      </View>
-
-                      {!!post.body && (
-                        <Text
-                          style={
-                            styles.postBody
-                          }
-                          numberOfLines={
-                            4
-                          }
-                        >
-                          {
-                            post.body
-                          }
-                        </Text>
-                      )}
-
-                      {!!post.photo_url && <Image source={{ uri: post.photo_url }}
-                        style={{ width: '100%', height: 220, borderRadius: 12, marginVertical: 10 }} resizeMode="cover" />}
-                      {Array.isArray(post.music_items) && post.music_items.length > 1 &&
-                        <Text style={{ color: '#39E75F', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
-                          COLLECTION · {post.music_items.length} TRACKS
-                        </Text>}
-                      <View
-                        style={
-                          styles.postMusic
-                        }
-                      >
-                        {post.artwork_url ? (
-                          <Image
-                            source={{
-                              uri:
-                                post.artwork_url,
-                            }}
-                            style={
-                              styles.postArtwork
-                            }
-                          />
-                        ) : (
-                          <View
-                            style={
-                              styles.postArtworkPlaceholder
-                            }
-                          >
-                            <Text
-                              style={
-                                styles.trackNote
-                              }
-                            >
-                              ♪
-                            </Text>
-                          </View>
-                        )}
-
-                        <View
-                          style={
-                            styles.postMusicInfo
-                          }
-                        >
-                          <Text
-                            style={
-                              styles.postSong
-                            }
-                            numberOfLines={
-                              1
-                            }
-                          >
-                            {
-                              post.song_title
-                            }
-                          </Text>
-
-                          <Text
-                            style={
-                              styles.postArtist
-                            }
-                            numberOfLines={
-                              1
-                            }
-                          >
-                            {
-                              post.artist_name
-                            }
-                          </Text>
-                        </View>
-                      </View>
-                    </Pressable>
-                  )
-                )}
-              </View>
-            )}
-
-          </View>
-
           <View
             style={
               styles.section
@@ -1987,71 +2037,6 @@ export default function MyProfileScreen() {
               </Text>
             </View>
           </View>
-
-          <View
-            style={
-              styles.eraSection
-            }
-          >
-            <Text
-              style={
-                styles.eyebrow
-              }
-            >
-              ERAS
-            </Text>
-
-            <Text
-              style={
-                styles.eraTitle
-              }
-            >
-              Your sound changes.
-              NOW remembers it.
-            </Text>
-
-            <Text
-              style={
-                styles.eraCopy
-              }
-            >
-              The artists, albums,
-              shows and moments that
-              defined a chapter of
-              your life.
-            </Text>
-
-            <View
-              style={[
-                styles.eraCard,
-                {
-                  borderColor:
-                    `${profileColor}35`,
-                },
-              ]}
-            >
-              <Text
-                style={
-                  styles.eraSeason
-                }
-              >
-                FALL '26
-              </Text>
-
-              <Text
-                style={[
-                  styles.eraComing,
-                  {
-                    color:
-                      profileColor,
-                  },
-                ]}
-              >
-                COMING SOON
-              </Text>
-            </View>
-          </View>
-
           <Pressable
             style={({
               pressed,
@@ -2088,6 +2073,72 @@ export default function MyProfileScreen() {
               </Text>
             </View>
           </Pressable>
+          </>}
+          {worldTab === 'Eras' && <>
+          <View
+            style={
+              styles.eraSection
+            }
+          >
+            <Text
+              style={
+                styles.eyebrow
+              }
+            >
+              ERAS
+            </Text>
+
+            <Text
+              style={
+                styles.eraTitle
+              }
+            >
+              Your sound changes.
+              OVRLEE remembers it.
+            </Text>
+
+            <Text
+              style={
+                styles.eraCopy
+              }
+            >
+              The artists, albums,
+              shows and moments that
+              defined a chapter of
+              your life.
+            </Text>
+
+            <View
+              style={[
+                styles.eraCard,
+                {
+                  borderColor:
+                    `${profileColor}35`,
+                },
+              ]}
+            >
+              <Text
+                style={
+                  styles.eraSeason
+                }
+              >
+                Your chapters
+              </Text>
+
+              <Text
+                style={[
+                  styles.eraComing,
+                  {
+                    color:
+                      profileColor,
+                  },
+                ]}
+              >
+                COMING SOON
+              </Text>
+            </View>
+          </View>
+          </>}
 
           <Text
             style={
@@ -2099,7 +2150,7 @@ export default function MyProfileScreen() {
           </Text>
         </ScrollView>
 
-        <BottomNav
+        <BottomNav editorial
           active="profile"
         />
       </View>
@@ -2109,10 +2160,16 @@ export default function MyProfileScreen() {
 
 const styles =
   StyleSheet.create({
+    ownerCounts: { flexDirection: 'row', gap: 18, marginTop: 8 },
+    countAction: { minHeight: 44, justifyContent: 'center' },
+    ownerCount: { fontSize: 13, color: '#645F55' },
+    ownerCountNumber: { color: '#25241F', fontWeight: '600' },
+    shareWorld: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+    shareWorldText: { color: '#345847', fontSize: 13, fontWeight: '600' },
     screen: {
       flex: 1,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
     },
 
     page: {
@@ -2122,14 +2179,14 @@ const styles =
     loadingScreen: {
       flex: 1,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     loadingText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 12,
       marginTop: 14,
     },
@@ -2153,10 +2210,10 @@ const styles =
     },
 
     logo: {
-      color: '#ffffff',
-      fontSize: 19,
-      fontWeight: '900',
-      letterSpacing: 2.5,
+      color: '#25241F',
+      fontSize: 26,
+      fontWeight: '600',
+      letterSpacing: -0.8,
     },
 
     brandDot: {
@@ -2167,26 +2224,26 @@ const styles =
     },
 
     signOut: {
-      color: '#666666',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.2,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     identityCard: {
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 22,
       overflow: 'hidden',
       backgroundColor:
-        '#090909',
-      marginBottom: 35,
+        '#FAF8F3',
+      marginBottom: 15,
     },
 
     headerImageArea: {
-      height: 145,
+      height: 168,
       backgroundColor:
-        '#111111',
+        '#EAE5DB',
     },
 
     headerImage: {
@@ -2221,7 +2278,7 @@ const styles =
       borderWidth: 3,
       padding: 3,
       backgroundColor:
-        '#050505',
+        '#F4F1EB',
       marginTop: -45,
       marginBottom: 14,
     },
@@ -2231,26 +2288,27 @@ const styles =
       height: '100%',
       borderRadius: 41,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
     },
 
     avatarPlaceholder: {
       flex: 1,
       borderRadius: 41,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     avatarText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 33,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     editButton: {
+      backgroundColor: '#25241F',
       position: 'absolute',
       right: 18,
       top: 13,
@@ -2258,40 +2316,40 @@ const styles =
       paddingHorizontal: 15,
       borderRadius: 100,
       borderWidth: 1,
-      borderColor: '#343434',
+      borderColor: '#D8D1C5',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     editButtonText: {
-      color: '#ffffff',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      color: '#FFFFFF',
+      fontSize: 13,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     name: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 29,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.8,
     },
 
     username: {
-      color: '#808080',
+      color: '#645F55',
       fontSize: 12,
       marginTop: 4,
     },
 
     city: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 6,
     },
 
     bio: {
-      color: '#d0d0d0',
+      color: '#25241F',
       fontSize: 13,
       lineHeight: 19,
       marginTop: 15,
@@ -2312,15 +2370,15 @@ const styles =
     },
 
     onlineText: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.2,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     section: {
       borderTopWidth: 1,
       borderTopColor:
-        '#222222',
+        '#D8D1C5',
       paddingTop: 31,
       paddingBottom: 37,
     },
@@ -2334,25 +2392,25 @@ const styles =
     },
 
     eyebrow: {
-      color: '#666666',
-      fontSize: 9,
-      fontWeight: '900',
-      letterSpacing: 1.8,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 7,
     },
 
     sectionTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 26,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.7,
       marginBottom: 21,
     },
 
     sectionTitleNoMargin: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 26,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.7,
     },
 
@@ -2367,13 +2425,13 @@ const styles =
 
     currentCard: {
       borderWidth: 1,
-      borderColor: '#242424',
+      borderColor: '#D8D1C5',
       borderRadius: 18,
       padding: 12,
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor:
-        '#0a0a0a',
+        '#FAF8F3',
     },
 
     currentArtwork: {
@@ -2381,7 +2439,7 @@ const styles =
       height: 72,
       borderRadius: 9,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
     },
 
     currentArtworkPlaceholder: {
@@ -2389,14 +2447,14 @@ const styles =
       height: 72,
       borderRadius: 9,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
     },
 
     musicNote: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 25,
     },
 
@@ -2407,14 +2465,14 @@ const styles =
     },
 
     currentSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '900',
+      fontWeight: '600',
       lineHeight: 19,
     },
 
     currentArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 5,
     },
@@ -2437,16 +2495,16 @@ const styles =
     },
 
     livePillText: {
-      fontSize: 7,
-      fontWeight: '900',
-      letterSpacing: 1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     miniLabel: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.5,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 14,
     },
 
@@ -2469,7 +2527,7 @@ const styles =
       height: 72,
       borderRadius: 36,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       marginBottom: 9,
     },
 
@@ -2478,7 +2536,7 @@ const styles =
       height: 72,
       borderRadius: 36,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2486,13 +2544,13 @@ const styles =
     },
 
     artistInitial: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 22,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     artistName: {
-      color: '#dcdcdc',
+      color: '#25241F',
       fontSize: 10,
       fontWeight: '700',
       textAlign: 'center',
@@ -2501,7 +2559,7 @@ const styles =
 
     trackList: {
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       paddingHorizontal: 14,
       overflow: 'hidden',
@@ -2517,7 +2575,7 @@ const styles =
     trackBorder: {
       borderBottomWidth: 1,
       borderBottomColor:
-        '#1b1b1b',
+        '#D8D1C5',
     },
 
     trackArtwork: {
@@ -2525,7 +2583,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       marginRight: 12,
     },
 
@@ -2534,7 +2592,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2542,7 +2600,7 @@ const styles =
     },
 
     trackNote: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 17,
     },
 
@@ -2552,19 +2610,19 @@ const styles =
     },
 
     trackName: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 13,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     trackArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 11,
       marginTop: 4,
     },
 
     status: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 10,
       lineHeight: 16,
       textAlign: 'center',
@@ -2584,35 +2642,35 @@ const styles =
     },
 
     musicRefreshText: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     musicRefreshArrow: {
       fontSize: 18,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     sectionCount: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       paddingBottom: 5,
     },
 
     emptyCard: {
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       padding: 18,
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
     },
 
     emptyText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 12,
       lineHeight: 18,
     },
@@ -2624,11 +2682,11 @@ const styles =
     showCard: {
       width: 220,
       borderWidth: 1,
-      borderColor: '#222222',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       overflow: 'hidden',
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
       marginRight: 12,
     },
 
@@ -2636,14 +2694,14 @@ const styles =
       width: '100%',
       height: 118,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
     },
 
     showArtworkPlaceholder: {
       width: '100%',
       height: 118,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2654,28 +2712,28 @@ const styles =
     },
 
     showDate: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 6,
     },
 
     showArtist: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 15,
-      fontWeight: '900',
+      fontWeight: '600',
     },
 
     showVenue: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 5,
     },
 
     addText: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       paddingBottom: 5,
     },
 
@@ -2685,11 +2743,11 @@ const styles =
 
     postCard: {
       borderWidth: 1,
-      borderColor: '#222222',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       padding: 15,
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
     },
 
     postTop: {
@@ -2701,18 +2759,18 @@ const styles =
     },
 
     postTime: {
-      color: '#555555',
-      fontSize: 8,
-      fontWeight: '800',
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
     },
 
     postArrow: {
-      color: '#555555',
+      color: '#645F55',
       fontSize: 15,
     },
 
     postBody: {
-      color: '#eeeeee',
+      color: '#25241F',
       fontSize: 15,
       lineHeight: 21,
       marginBottom: 14,
@@ -2723,7 +2781,7 @@ const styles =
       alignItems: 'center',
       borderTopWidth: 1,
       borderTopColor:
-        '#1c1c1c',
+        '#D8D1C5',
       paddingTop: 12,
     },
 
@@ -2732,7 +2790,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       marginRight: 11,
     },
 
@@ -2741,7 +2799,7 @@ const styles =
       height: 47,
       borderRadius: 6,
       backgroundColor:
-        '#171717',
+        '#E4DED3',
       alignItems: 'center',
       justifyContent:
         'center',
@@ -2754,13 +2812,13 @@ const styles =
     },
 
     postSong: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     postArtist: {
-      color: '#777777',
+      color: '#645F55',
       fontSize: 10,
       marginTop: 4,
     },
@@ -2768,10 +2826,10 @@ const styles =
     comingCard: {
       minHeight: 88,
       borderWidth: 1,
-      borderColor: '#202020',
+      borderColor: '#D8D1C5',
       borderRadius: 17,
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
       flexDirection: 'row',
       alignItems: 'center',
       padding: 14,
@@ -2797,45 +2855,45 @@ const styles =
     },
 
     comingTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     comingText: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 10,
       lineHeight: 15,
       marginTop: 4,
     },
 
     comingSoon: {
-      color: '#4f4f4f',
-      fontSize: 7,
-      fontWeight: '900',
-      letterSpacing: 1,
+      color: '#645F55',
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginLeft: 8,
     },
 
     eraSection: {
       borderTopWidth: 1,
       borderTopColor:
-        '#222222',
+        '#D8D1C5',
       paddingTop: 31,
       paddingBottom: 37,
     },
 
     eraTitle: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 24,
       lineHeight: 29,
-      fontWeight: '900',
+      fontWeight: '600',
       letterSpacing: -0.6,
       maxWidth: 300,
     },
 
     eraCopy: {
-      color: '#666666',
+      color: '#645F55',
       fontSize: 12,
       lineHeight: 18,
       marginTop: 9,
@@ -2853,26 +2911,26 @@ const styles =
       justifyContent:
         'space-between',
       backgroundColor:
-        '#090909',
+        '#FAF8F3',
     },
 
     eraSeason: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 13,
-      fontWeight: '900',
-      letterSpacing: 1,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     eraComing: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.1,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
     },
 
     labButton: {
       minHeight: 64,
       borderWidth: 1,
-      borderColor: '#252525',
+      borderColor: '#D8D1C5',
       borderRadius: 16,
       justifyContent:
         'center',
@@ -2880,16 +2938,16 @@ const styles =
     },
 
     labEyebrow: {
-      fontSize: 8,
-      fontWeight: '900',
-      letterSpacing: 1.4,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginBottom: 5,
     },
 
     labText: {
-      color: '#ffffff',
+      color: '#25241F',
       fontSize: 12,
-      fontWeight: '800',
+      fontWeight: '600',
     },
 
     pressed: {
@@ -2897,11 +2955,11 @@ const styles =
     },
 
     footer: {
-      color: '#3f3f3f',
+      color: '#645F55',
       textAlign: 'center',
-      fontSize: 9,
-      fontWeight: '800',
-      letterSpacing: 1.5,
+      fontSize: 10,
+      fontWeight: '600',
+      letterSpacing: 0.2,
       marginTop: 43,
     },
   });

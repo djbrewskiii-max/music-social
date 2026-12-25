@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 
 type BottomNavProps = {
+  editorial?: boolean;
   active:
     | 'now'
     | 'discover'
@@ -17,6 +18,7 @@ type BottomNavProps = {
 
 export default function BottomNav({
   active,
+  editorial = false,
 }: BottomNavProps) {
   const goTo = (
     destination:
@@ -29,7 +31,7 @@ export default function BottomNav({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, editorial && styles.editorialContainer]}>
       <Pressable
         style={styles.item}
         onPress={() => goTo('/now')}
@@ -37,7 +39,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.icon,
-            active === 'now' && styles.active,
+            editorial && styles.editorialInactive,
+            active === 'now' && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           ◉
@@ -46,7 +49,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.label,
-            active === 'now' && styles.active,
+            editorial && styles.editorialInactive,
+            active === 'now' && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           HOME
@@ -60,7 +64,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.icon,
-            (active === 'radar' || active === 'discover') && styles.active,
+            editorial && styles.editorialInactive,
+            (active === 'radar' || active === 'discover') && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           ◎
@@ -69,7 +74,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.label,
-            (active === 'radar' || active === 'discover') && styles.active,
+            editorial && styles.editorialInactive,
+            (active === 'radar' || active === 'discover') && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           RADAR
@@ -84,10 +90,11 @@ export default function BottomNav({
           <View
             style={[
               styles.createButton,
+              editorial && styles.editorialCreate,
               pressed && styles.createButtonPressed,
             ]}
           >
-            <Text style={styles.createText}>+</Text>
+            <Text style={[styles.createText, editorial && styles.editorialCreateText]}>+</Text>
           </View>
         )}
       </Pressable>
@@ -99,7 +106,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.icon,
-            active === 'messages' && styles.active,
+            editorial && styles.editorialInactive,
+            active === 'messages' && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           ◫
@@ -108,7 +116,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.label,
-            active === 'messages' && styles.active,
+            editorial && styles.editorialInactive,
+            active === 'messages' && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           MESSAGES
@@ -122,7 +131,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.icon,
-            active === 'profile' && styles.active,
+            editorial && styles.editorialInactive,
+            active === 'profile' && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           ○
@@ -131,7 +141,8 @@ export default function BottomNav({
         <Text
           style={[
             styles.label,
-            active === 'profile' && styles.active,
+            editorial && styles.editorialInactive,
+            active === 'profile' && (editorial ? styles.editorialActive : styles.active),
           ]}
         >
           ME
@@ -142,6 +153,11 @@ export default function BottomNav({
 }
 
 const styles = StyleSheet.create({
+  editorialContainer: { backgroundColor: '#F4F1EB', borderTopColor: '#D8D1C5' },
+  editorialInactive: { color: '#645F55' },
+  editorialActive: { color: '#25241F' },
+  editorialCreate: { backgroundColor: '#25241F' },
+  editorialCreateText: { color: '#FFFFFF' },
   container: {
     height: 78,
     borderTopWidth: 1,

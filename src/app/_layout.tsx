@@ -26,13 +26,13 @@ export default function RootLayout() {
         <Stack.Screen name="setup-profile" />
         <Stack.Screen name="connect-music" />
         <Stack.Screen name="callback" />
-        <Stack.Screen name="now" />
+        <Stack.Screen name="now" options={{ statusBarStyle: 'dark', contentStyle: { backgroundColor: '#F4F1EB' } }} />
         <Stack.Screen name="listeners" />
         <Stack.Screen name="concerts" />
         <Stack.Screen name="concert-detail" />
         <Stack.Screen name="messages" />
-        <Stack.Screen name="my-profile" />
-        <Stack.Screen name="profile" />
+        <Stack.Screen name="my-profile" options={{ statusBarStyle: 'dark', contentStyle: { backgroundColor: '#F4F1EB' } }} />
+        <Stack.Screen name="profile" options={{ statusBarStyle: 'dark', contentStyle: { backgroundColor: '#F4F1EB' } }} />
         <Stack.Screen name="chat" />
         <Stack.Screen name="create-post" />
         <Stack.Screen name="post" />
@@ -62,12 +62,12 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 18,
     paddingVertical: 13,
-    backgroundColor: '#1ED760',
+    backgroundColor: '#345847',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
   },
   pressed: { opacity: 0.75 },
-  connectText: { fontSize: 14, fontWeight: '800', color: '#080808' },
+  connectText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
 });

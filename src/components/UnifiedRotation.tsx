@@ -45,7 +45,7 @@ type Suggestion = Track & {
   source: 'activity' | 'catalog';
 };
 
-const GREEN = '#39E75F';
+const GREEN = '#345847';
 
 const clean = (s: string) =>
   (s || '')
@@ -907,7 +907,7 @@ export default function UnifiedRotation({
                 <TextInput
                   style={styles.searchInput}
                   placeholder="Search songs or artists"
-                  placeholderTextColor="#777"
+                  placeholderTextColor="#645F55"
                   value={query}
                   onChangeText={setQuery}
                   autoCapitalize="none"
@@ -1028,11 +1028,11 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: GREEN,
     fontSize: 10,
-    letterSpacing: 2,
-    fontWeight: '800',
+    letterSpacing: 0.2,
+    fontWeight: '600',
   },
   title: {
-    color: '#fff',
+    color: '#25241F',
     fontSize: 23,
     fontWeight: '700',
     marginTop: 5,
@@ -1045,22 +1045,22 @@ const styles = StyleSheet.create({
   addText: {
     color: GREEN,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   hint: {
-    color: '#999',
+    color: '#645F55',
     fontSize: 13,
     lineHeight: 20,
     paddingVertical: 16,
   },
   empty: {
-    color: '#aaa',
+    color: '#645F55',
     paddingVertical: 16,
     fontSize: 14,
   },
   track: {
     borderBottomWidth: 1,
-    borderBottomColor: '#282828',
+    borderBottomColor: '#D8D1C5',
     paddingVertical: 10,
   },
   trackMain: {
@@ -1077,12 +1077,12 @@ const styles = StyleSheet.create({
     height: 55,
     width: 55,
     borderRadius: 9,
-    backgroundColor: '#222',
+    backgroundColor: '#E4DED3',
     alignItems: 'center',
     justifyContent: 'center',
   },
   noteIcon: {
-    color: '#888',
+    color: '#645F55',
     fontSize: 23,
   },
   trackInfo: {
@@ -1090,17 +1090,17 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   song: {
-    color: '#fff',
+    color: '#25241F',
     fontSize: 15,
     fontWeight: '700',
   },
   artist: {
-    color: '#aaa',
+    color: '#645F55',
     fontSize: 12,
     marginTop: 3,
   },
   arrow: {
-    color: '#aaa',
+    color: '#645F55',
     fontSize: 19,
   },
   pinActions: {
@@ -1112,16 +1112,16 @@ const styles = StyleSheet.create({
   action: {
     color: GREEN,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   remove: {
-    color: '#aaa',
+    color: '#645F55',
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   modalScreen: {
     flex: 1,
-    backgroundColor: '#090909',
+    backgroundColor: '#F4F1EB',
     paddingTop: Platform.OS === 'ios' ? 64 : 26,
   },
   modalHeader: {
@@ -1132,42 +1132,42 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    color: '#fff',
+    color: '#25241F',
     fontSize: 27,
-    fontWeight: '900',
+    fontWeight: '600',
     marginTop: 7,
   },
   close: {
     padding: 12,
   },
   closeText: {
-    color: '#fff',
+    color: '#25241F',
     fontSize: 24,
   },
   searchBox: {
     height: 55,
     marginHorizontal: 22,
     borderRadius: 13,
-    backgroundColor: '#1c1c1c',
+    backgroundColor: '#EAE5DB',
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
   },
   searchSymbol: {
-    color: '#999',
+    color: '#645F55',
     fontSize: 26,
     marginRight: 9,
   },
   searchInput: {
-    color: '#fff',
+    color: '#25241F',
     flex: 1,
     fontSize: 16,
   },
   resultsHeading: {
-    color: '#888',
+    color: '#645F55',
     fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 1.2,
+    fontWeight: '600',
+    letterSpacing: 0.2,
     marginHorizontal: 22,
     marginTop: 23,
     marginBottom: 8,
@@ -1182,13 +1182,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#272727',
+    borderBottomColor: '#D8D1C5',
   },
   smallArt: {
     width: 52,
     height: 52,
     borderRadius: 8,
-    backgroundColor: '#262626',
+    backgroundColor: '#E4DED3',
   },
   plus: {
     color: GREEN,
@@ -1202,7 +1202,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 22,
     gap: 14,
     borderRadius: 14,
-    backgroundColor: '#1b1b1b',
+    backgroundColor: '#EAE5DB',
     flex: 1,
     maxHeight: 125,
   },
@@ -1210,11 +1210,11 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 9,
-    backgroundColor: '#252525',
+    backgroundColor: '#D8D1C5',
   },
   footer: {
     borderTopWidth: 1,
-    borderTopColor: '#252525',
+    borderTopColor: '#D8D1C5',
     paddingHorizontal: 22,
     paddingTop: 14,
     paddingBottom:
@@ -1222,14 +1222,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#0c0c0c',
+    backgroundColor: '#FAF8F3',
   },
   cancelButton: {
     paddingHorizontal: 12,
     paddingVertical: 15,
   },
   cancel: {
-    color: '#bbb',
+    color: '#645F55',
     fontWeight: '700',
     fontSize: 14,
   },
@@ -1241,8 +1241,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   saveText: {
-    color: '#000',
-    fontWeight: '900',
+    color: '#FFFFFF',
+    fontWeight: '600',
     fontSize: 12,
     letterSpacing: 0.7,
   },
@@ -1251,9 +1251,9 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   queueTitle: {
-    color: '#999',
+    color: '#645F55',
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     marginBottom: 10,
     letterSpacing: 0.8,
   },
@@ -1263,8 +1263,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   queueChip: {
-    backgroundColor: '#17341e',
-    borderColor: '#39E75F66',
+    backgroundColor: '#E0EAE1',
+    borderColor: '#34584766',
     borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 10,

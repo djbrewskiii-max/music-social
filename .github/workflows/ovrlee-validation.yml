@@ -1,0 +1,45 @@
+name: OVRLEE validation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [ovrlee/worlds-editorial-v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ovrlee-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  layout-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-strip-types --test tests/world-layout.test.cjs tests/convergence-plan.test.cjs
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: TypeScript diagnostics
+        shell: bash
+        run: |
+          set -o pipefail
+          npx tsc --noEmit --pretty false 2>&1 | tee typecheck.txt
+        
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typecheck-diagnostics
+          path: typecheck.txt
+          if-no-files-found: ignore
