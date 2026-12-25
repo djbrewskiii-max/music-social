@@ -36,6 +36,7 @@ import CoreFourSection from '../components/CoreFourSection';
 import FirstListenShelf from '../components/FirstListenShelf';
 import CollectionGrid from '../components/CollectionGrid';
 import CollectionPreview from '../components/CollectionPreview';
+import FounderWorldPreview from '../components/FounderWorldPreview';
 import type { CollectionMeta } from '../collection';
 import UnifiedRotation from '../components/UnifiedRotation';
 import { loadOnRepeatTracks, onRepeatToMusicTracks, onRepeatWeekKey, type OnRepeatTrack } from '../on-repeat';
@@ -1040,6 +1041,8 @@ function MyProfileContent({authUserId}:{authUserId:string}) {
 
 
           </View>
+
+          <FounderWorldPreview />
 
           <View
             style={
