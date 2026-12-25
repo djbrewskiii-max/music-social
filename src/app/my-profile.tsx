@@ -36,7 +36,8 @@ import CoreFourSection from '../components/CoreFourSection';
 import FirstListenShelf from '../components/FirstListenShelf';
 import CollectionGrid from '../components/CollectionGrid';
 import CollectionPreview from '../components/CollectionPreview';
-import FounderWorldPreview from '../components/FounderWorldPreview';
+import WorldArtHeader from '../components/WorldArtHeader';
+import * as Updates from 'expo-updates';
 import type { CollectionMeta } from '../collection';
 import UnifiedRotation from '../components/UnifiedRotation';
 import { loadOnRepeatTracks, onRepeatToMusicTracks, onRepeatWeekKey, type OnRepeatTrack } from '../on-repeat';
@@ -188,6 +189,9 @@ function MyProfileContent({authUserId}:{authUserId:string}) {
   const {scheme, colors}=useAppearance();
   const styles=useMemo(()=>themedStyleSheet(baseStyles,scheme),[scheme]);
   const [profileTab, setProfileTab] = useState<'posts' | 'collections' | 'shows'>('posts');
+  // Only the private preview channel shows the reference artwork.
+  const [showReferenceWorld,setShowReferenceWorld]=useState(true);
+  const referenceWorld = Updates.channel === 'preview' && showReferenceWorld;
   const [
     profile,
     setProfile,
@@ -1042,19 +1046,23 @@ function MyProfileContent({authUserId}:{authUserId:string}) {
 
           </View>
 
-          <FounderWorldPreview />
+          {Updates.channel === 'preview' && !referenceWorld && <Pressable accessibilityRole="button" onPress={()=>setShowReferenceWorld(true)} style={{minHeight:44,justifyContent:'center',marginBottom:10}}>
+            <Text style={{color:colors.secondary,fontSize:13,fontWeight:'600'}}>Preview the World artwork ↗</Text>
+          </Pressable>}
 
           <View
-            style={
-              styles.identityCard
-            }
+            style={[
+              styles.identityCard,
+              referenceWorld && {marginHorizontal:-22,borderWidth:0,borderRadius:0,backgroundColor:colors.background}
+            ]}
           >
             <View
-              style={
-                styles.headerImageArea
-              }
+              style={[
+                styles.headerImageArea,
+                referenceWorld && {height:undefined,backgroundColor:'#15191F'}
+              ]}
             >
-              {profile?.header_url ? (
+              {referenceWorld ? <WorldArtHeader onRestore={()=>setShowReferenceWorld(false)}/> : profile?.header_url ? (
                 <Image
                   source={{
                     uri:
