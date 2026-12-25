@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase } from '../supabase';
 import { getMusicProvider, resolveTrackLink, type MusicProvider } from '../music-provider';
+import SequencePreview from '../components/SequencePreview';
 
 type Music = { id?: string; song: string; artist: string; artworkUrl?: string; album?: string };
 type Post = { id: string; user_id: string; created_at: string; body: string | null; song_title: string; artist_name: string; artwork_url: string | null; apple_music_id: string | null; photo_url: string | null; photo_urls: string[] | null; music_items: Music[] | null };
@@ -104,16 +105,19 @@ export default function PostDetailScreen() {
     finally { setBusy(false); }
   };
   const openMusic = async (track: Music) => {
-    const url = await resolveTrackLink(musicProvider, track.song, track.artist, track.id);
-    try { await Linking.openURL(url); } catch { Alert.alert('Music', 'Unable to open this track.'); }
+    try {
+      const url = await resolveTrackLink(musicProvider, track.song, track.artist, track.id);
+      await Linking.openURL(url);
+    } catch { Alert.alert('Music', 'Unable to open this track.'); }
   };
   const photos = post ? photoList(post) : [];
   const music = post ? (Array.isArray(post.music_items) && post.music_items.length
     ? post.music_items : [{ id: post.apple_music_id || undefined, song: post.song_title, artist: post.artist_name, artworkUrl: post.artwork_url || undefined }]) : [];
+  const showSequence = process.env.EXPO_PUBLIC_CONVERGENCE_PREVIEW === '1' && music.length > 1;
   return <SafeAreaView style={styles.screen}>
     <View style={styles.header}>
       <Pressable onPress={() => router.back()} hitSlop={12}><Text style={styles.back}>‹</Text></Pressable>
-      <Text style={styles.title}>POST</Text>
+      <Text style={styles.title}>{showSequence ? 'SEQUENCE' : 'POST'}</Text>
       <View style={{ width: 30 }} />
     </View>
     {loading && !post ? <ActivityIndicator color={green} style={{ marginTop: 45 }} /> : null}
@@ -125,7 +129,9 @@ export default function PostDetailScreen() {
             {author.avatar ? <Image source={{ uri: author.avatar }} style={styles.avatar} /> : <View style={styles.avatar}><Text style={{ color: '#fff' }}>{author.name[0]}</Text></View>}
             <View><Text style={styles.authorName}>{author.name}</Text><Text style={styles.secondary}>@{author.username}</Text></View>
           </Pressable>
-          {!!post.body && <Text style={styles.caption}>{post.body}</Text>}
+          {showSequence ? <SequencePreview key={post.id} tracks={music} caption={post.body || ''} coverUri={photos[0]} author={author.username ? '@'+author.username : author.name} onOpenTrack={openMusic}/> : <>{!!post.body && <Text style={styles.caption}>{post.body}</Text>}
+          </>}
+          {showSequence && !!post.body && <Text style={styles.caption}>{post.body}</Text>}
           {photos.length > 0 && <View style={{ marginBottom: 20 }}>
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={e => setGalleryIndex(Math.round(e.nativeEvent.contentOffset.x / (width - 36)))}>
@@ -135,14 +141,14 @@ export default function PostDetailScreen() {
             </ScrollView>
             {photos.length > 1 && <Text style={styles.photoCounter}>{galleryIndex + 1}/{photos.length}</Text>}
           </View>}
-          <View style={styles.musicCard}>
+          {!showSequence && <View style={styles.musicCard}>
             <Text style={styles.musicLabel}>{music.length > 1 ? `COLLECTION · ${music.length} TRACKS` : 'MUSIC'}</Text>
             {music.map((track, i) => <Pressable key={`${track.id || track.song}-${i}`} style={[styles.track, i > 0 && styles.trackDivider]} onPress={() => openMusic(track)}>
               {track.artworkUrl ? <Image source={{ uri: track.artworkUrl }} style={styles.cover} /> : <View style={styles.cover}><Text style={{ color: '#fff' }}>♪</Text></View>}
               <View style={{ flex: 1 }}><Text style={styles.trackName} numberOfLines={1}>{track.song}</Text><Text style={styles.secondary} numberOfLines={1}>{track.artist}</Text></View>
               <Text style={styles.play}>▶</Text>
             </Pressable>)}
-          </View>
+          </View>}
           <Pressable style={styles.likeRow} onPress={toggleLike} disabled={busy}>
             <Text style={{ color: liked ? green : '#aaa', fontSize: 22 }}>{liked ? '♥' : '♡'}</Text>
             <Text style={styles.secondary}>{likes} {likes === 1 ? 'like' : 'likes'}</Text>
