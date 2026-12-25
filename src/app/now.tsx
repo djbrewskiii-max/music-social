@@ -2888,6 +2888,17 @@ export default function NowScreen() {
                         <Text style={styles.collectionHeading}>
                           COLLECTION · {post.music_items.length} TRACKS
                         </Text>
+                        {process.env.EXPO_PUBLIC_CONVERGENCE_PREVIEW === '1' && <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={'Explore '+post.music_items.length+' song sequence'}
+                          onPress={() => router.push({ pathname: '/post', params: { postId: post.id } })}
+                          style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#EAE5DB', borderRadius: 8, marginTop: 8, marginBottom: 8 }}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={{ color: '#25241F', fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>OVRLEE / SEQUENCE</Text>
+                            <Text style={{ color: '#25241F', fontSize: 16, fontWeight: '600', marginTop: 4 }}>Explore this selection</Text>
+                          </View>
+                          <Text style={{ color: '#345847', fontSize: 23 }}>↗</Text>
+                        </Pressable>}
                         {post.music_items.map((track, index) => (
                           <Pressable
                             key={`${post.id}-collection-${index}`}
