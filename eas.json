@@ -9,7 +9,10 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_CONVERGENCE_PREVIEW": "1"
+      }
     },
     "production": {
       "autoIncrement": true

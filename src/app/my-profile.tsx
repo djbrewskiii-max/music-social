@@ -30,6 +30,7 @@ import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
 import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
+import ConvergencePreview, { CONVERGENCE_PREVIEW } from '../components/ConvergencePreview';
 import { useWorldLayout } from '../use-world-layout';
 import { visibleModules, type ModuleId, type WorldLayout } from '../world-layout';
 import WorldBuilder from '../components/WorldBuilder';
@@ -994,6 +995,7 @@ export default function MyProfileScreen() {
 
           </View>
 
+          {CONVERGENCE_PREVIEW && worldTab === 'World' && <ConvergencePreview />}
           <View
             style={
               styles.identityCard

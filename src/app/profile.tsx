@@ -23,6 +23,7 @@ import { supabase } from '../supabase';
 import CoreFourSection from '../components/CoreFourSection';
 import UnifiedRotation from '../components/UnifiedRotation';
 import { WorldTabs, WorldCollections, type WorldTab } from '../components/WorldSections';
+import ConvergencePreview, { CONVERGENCE_PREVIEW } from '../components/ConvergencePreview';
 import { useWorldLayout } from '../use-world-layout';
 import { visibleModules, type ModuleId } from '../world-layout';
 
@@ -1254,6 +1255,7 @@ export default function ProfileScreen() {
         </View>
 
         {!isBlocked && !blockedByOther && <>
+          {CONVERGENCE_PREVIEW && worldTab === 'World' && <ConvergencePreview />}
           <WorldTabs active={worldTab} onChange={setWorldTab} />
           {((worldTab === 'World' ? visibleModules(worldLayout.layout) : worldTab === 'Posts' ? ['posts'] : worldTab === 'Collections' ? ['collections'] : []) as ModuleId[]).map(module => <View key={module}>
             {module === 'core' && <>
