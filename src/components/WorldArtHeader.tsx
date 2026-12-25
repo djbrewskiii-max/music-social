@@ -22,7 +22,7 @@ export default function WorldArtHeader({onRestore}:{onRestore:()=>void}) {
 }
 const s=StyleSheet.create({
  root:{width:'100%',aspectRatio:0.84,overflow:'hidden',backgroundColor:'#15191F'},
- art:{...StyleSheet.absoluteFillObject,width:'100%',height:'100%'},
+ art:{position:'absolute',top:0,left:0,right:0,bottom:0,width:'100%',height:'100%'},
  top:{position:'absolute',top:0,left:0,right:0,padding:16,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  label:{color:'#FFF',fontSize:10,fontWeight:'700',letterSpacing:1.2,backgroundColor:'#121518DD',paddingHorizontal:10,paddingVertical:8},
  restore:{minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:4,backgroundColor:'#121518E6'},
