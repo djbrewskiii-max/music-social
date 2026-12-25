@@ -79,3 +79,46 @@ def save_result(image, provenance, out):
     image.save(out,format="PNG")
     provenance={**provenance,"output_sha256":hashlib.sha256(out.read_bytes()).hexdigest()}
     out.with_suffix(".json").write_text(json.dumps(provenance,indent=2)+"\n")
+
+def subject_layer(image, polygon, width, feather=.012, bottom_fade=0):
+    """Source-relative contour, scaled without distortion or cutting through a subject."""
+    if not isinstance(width,int) or not 1<=width<=4096 or not 0<=bottom_fade<=1:
+        raise ValueError("Invalid subject placement")
+    w,h=image.size
+    if h*width/w>8192:
+        raise ValueError("Subject layer too tall")
+    mask=region_mask(image.size,polygon,feather)
+    if bottom_fade:
+        from PIL import ImageChops
+        fade=Image.new("L",(1,h))
+        fade.putdata([round(255*min(1,(1-y/max(1,h-1))/bottom_fade)) for y in range(h)])
+        mask=ImageChops.multiply(mask,fade.resize((w,h)))
+    layer=image.convert("RGBA")
+    layer.putalpha(mask)
+    return layer.resize((width,max(1,round(h*width/w))),Image.Resampling.LANCZOS)
+
+def render_subjects(assets, plan, size=(720,960)):
+    """Composite source-local subjects at independent positions over one base."""
+    if not 1<=len(plan)<=6 or not all(isinstance(v,int) and 64<=v<=2048 for v in size):
+        raise ValueError("Invalid canvas or layer count")
+    ids=[p["id"] for p in plan]
+    if len(ids)!=len(set(ids)): raise ValueError("Duplicate layer")
+    for i in ids: authorize(assets[i])
+    canvas=None
+    records=[]
+    for index,item in enumerate(plan):
+        asset=assets[item["id"]]
+        im=load(asset)
+        if index==0:
+            focus=tuple(item.get("focus",(.5,.5)))
+            if len(focus)!=2 or not all(0<=v<=1 for v in focus): raise ValueError("Invalid focus")
+            canvas=ImageOps.fit(im,size,method=Image.Resampling.LANCZOS,centering=focus).convert("RGBA")
+        else:
+            x,y,width=item["box"]
+            if not all(isinstance(v,int) for v in (x,y,width)): raise ValueError("Invalid box")
+            layer=subject_layer(im,item["polygon"],width,item.get("feather",.012),item.get("bottom_fade",0))
+            if x>=size[0] or y>=size[1] or x+layer.width<=0 or y+layer.height<=0: raise ValueError("Off-canvas layer")
+            canvas.alpha_composite(layer,(x,y))
+        records.append({"id":asset.id,"source":asset.source,"permission":asset.permission,"provenance":asset.provenance,
+                        "sha256":hashlib.sha256(asset.path.read_bytes()).hexdigest(),"transform":item})
+    return canvas.convert("RGB"),{"renderer":"0.2","size":list(size),"sources":records}
